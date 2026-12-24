@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Absolute Atlas — Geography Vault v5</title>
+<title>Absolute Atlas — Geography Vault v8</title>
 <meta name="theme-color" content="#070709" />
 <link rel="manifest" href="./manifest.json" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -399,7 +399,7 @@
         <div class="brand-badge">🌍</div>
         <div>
           <div class="brand-title font-display">ABSOLUTE <span>ATLAS</span></div>
-          <div class="brand-sub">GEOGRAPHY VAULT • V5</div>
+          <div class="brand-sub">GEOGRAPHY VAULT • V8</div>
         </div>
       </div>
       <nav class="nav-pills">
@@ -492,7 +492,7 @@
         <h1 class="h1 font-display">Geography Game Arcade</h1>
         <p class="muted">All 10 classic map, flag, silhouette &amp; clue games — plus Higher/Lower and 60s Flag Sprint.</p>
         <div class="game-picker" id="gamePicker">
-          <button class="g-btn" data-game="top5clubs"><span>⚽ The 96 (Top 5)</span><small>Name Europe’s 96 clubs</small></button>
+          <button class="g-btn" data-game="top5clubs"><span>⚽ The 168 (92 + Top 4)</span><small>English 92 + Euro Top 4</small></button>
           <button class="g-btn" data-game="guessflag"><span>🏳️ Guess the Flag</span><small>World or by continent</small></button>
           <button class="g-btn active" data-game="farflung"><span>1. 🧭 FarFlung</span><small>Rarer pick = more km</small></button>
           <button class="g-btn" data-game="maptap"><span>2. 🎯 MapTap</span><small>Tap city/country on map</small></button>
@@ -1687,7 +1687,8 @@ const GTF_NORTH_AMERICA_FALLBACK = new Set([
 ]);
 
 function matchesGtfRegion(c, regId) {
-  if (!c || !c.iso || c.iso.length !== 2) return false;
+  const code = (c && (c.cca2 || (c.cca2 || c.iso) || '')).trim();
+  if (!c || code.length !== 2) return false;
   if (regId === 'World') return true;
   const reg = (c.region || '').toLowerCase();
   const sub = (c.subregion || '').toLowerCase();
@@ -1731,17 +1732,17 @@ function runGuessTheFlag(stage) {
       stage.innerHTML = `<div class="muted" style="text-align:center;padding:24px;">Loading flags for <strong>${gtfRegion}</strong>… try again in a second once world data finishes loading.</div>`;
       return;
     }
-    let fresh = pool.filter(c => !gtfRecent.includes(c.iso));
+    let fresh = pool.filter(c => !gtfRecent.includes((c.cca2 || c.iso)));
     if (fresh.length === 0) {
       gtfRecent = [];
       fresh = pool;
     }
     const target = fresh[Math.floor(Math.random() * fresh.length)];
-    gtfRecent.push(target.iso);
+    gtfRecent.push((target.cca2 || target.iso));
     if (gtfRecent.length > Math.min(25, Math.floor(pool.length / 2))) gtfRecent.shift();
 
     const distractors = [];
-    const shuffled = pool.filter(c => c.iso !== target.iso).sort(() => Math.random() - 0.5);
+    const shuffled = pool.filter(c => (c.cca2 || c.iso) !== (target.cca2 || target.iso)).sort(() => Math.random() - 0.5);
     for (const d of shuffled) {
       if (distractors.length >= 3) break;
       distractors.push(d);
@@ -1750,7 +1751,7 @@ function runGuessTheFlag(stage) {
 
     const draw = (pickedIso = null) => {
       const answered = pickedIso !== null;
-      const isRight = pickedIso === target.iso;
+      const isRight = pickedIso === (target.cca2 || target.iso);
       const regionChips = GTF_REGIONS.map(r => {
         const cnt = getPool(r.id).length;
         return `<button class="gtf-chip ${gtfRegion === r.id ? 'active' : ''}" data-gtf-reg="${r.id}">${r.label} <span style="opacity:.7;font-weight:500;">(${cnt})</span></button>`;
@@ -1759,14 +1760,14 @@ function runGuessTheFlag(stage) {
       const optHtml = options.map(o => {
         let cls = 'gtf-opt';
         if (answered) {
-          if (o.iso === target.iso) cls += ' correct';
-          else if (o.iso === pickedIso) cls += ' wrong';
+          if ((o.cca2 || o.iso) === (target.cca2 || target.iso)) cls += ' correct';
+          else if ((o.cca2 || o.iso) === pickedIso) cls += ' wrong';
         }
-        return `<button class="${cls}" data-gtf-opt="${o.iso}" ${answered ? 'disabled' : ''}>${o.name}</button>`;
+        return `<button class="${cls}" data-gtf-opt="${(o.cca2 || o.iso)}" ${answered ? 'disabled' : ''}>${o.name}</button>`;
       }).join('');
 
       const subLabel = target.subregion ? `${target.region} • ${target.subregion}` : target.region;
-      const flagSrc = `https://flagcdn.com/w640/${target.iso.toLowerCase()}.png`;
+      const flagSrc = `https://flagcdn.com/w640/${(target.cca2 || target.iso).toLowerCase()}.png`;
       const feedback = answered
         ? `<div class="feedback-box" style="max-width:620px;margin:0 auto;">
             <strong>${isRight ? '✅ Correct!' : '❌ Not quite — that’s ' + target.name}</strong>
@@ -1808,7 +1809,7 @@ function runGuessTheFlag(stage) {
           btn.addEventListener('click', () => {
             const pick = btn.dataset.gtfOpt;
             gtfTotal++;
-            if (pick === target.iso) {
+            if (pick === (target.cca2 || target.iso)) {
               gtfScore++;
               gtfStreak++;
               if (gtfStreak > gtfBest) {
@@ -1845,8 +1846,8 @@ function runGuessTheFlag(stage) {
 
 // === V5: THE 96 — EUROPE'S TOP 5 LEAGUES (2026-27) ===
 const TOP5_LEAGUES = [
-  { id:'ALL', label:'🌍 All Top 5', ccn3s:['826','724','380','276','250'], color:'#22c55e' },
-  { id:'PL',  label:'🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League', ccn3s:['826'], color:'#16a34a' },
+  { id:'ALL', label:'🌍 All (168)', ccn3s:['826','724','380','276','250'], color:'#22c55e' },
+  { id:'ENG92', label:'🏴󠁧󠁢󠁥󠁮󠁧󠁿 England (The 92)', ccn3s:['826'], color:'#16a34a' },
   { id:'LL',  label:'🇪🇸 La Liga', ccn3s:['724'], color:'#e11d48' },
   { id:'SA',  label:'🇮🇹 Serie A', ccn3s:['380'], color:'#2563eb' },
   { id:'BL',  label:'🇩🇪 Bundesliga', ccn3s:['276'], color:'#dc2626' },
@@ -1875,6 +1876,85 @@ const TOP5_CLUBS = [
   { id:'nfo', name:'Nottingham Forest', stadium:'City Ground', city:'Nottingham', league:'PL', lat:52.9400, lon:-1.1329, aliases:['forest','nffc','notts forest'] },
   { id:'sun', name:'Sunderland', stadium:'Stadium of Light', city:'Sunderland', league:'PL', lat:54.9144, lon:-1.3883, aliases:['black cats','safc'] },
   { id:'tot', name:'Tottenham Hotspur', stadium:'Tottenham Hotspur Stadium', city:'London', league:'PL', lat:51.6042, lon:-0.0662, aliases:['spurs','tottenham','thfc'] },
+
+  // EFL CHAMPIONSHIP (24) — 2026-27
+  { id:'bir', name:'Birmingham City', stadium:"St Andrew's", city:'Birmingham', league:'CH', lat:52.4757, lon:-1.8682, aliases:['birmingham','blues'] },
+  { id:'blb', name:'Blackburn Rovers', stadium:'Ewood Park', city:'Blackburn', league:'CH', lat:53.7286, lon:-2.4892, aliases:['blackburn','rovers'] },
+  { id:'bol_e', name:'Bolton Wanderers', stadium:'Toughsheet Community Stadium', city:'Bolton', league:'CH', lat:53.5806, lon:-2.5356, aliases:['bolton','trotters'] },
+  { id:'bri', name:'Bristol City', stadium:'Ashton Gate', city:'Bristol', league:'CH', lat:51.4400, lon:-2.6203, aliases:['robins'] },
+  { id:'bur', name:'Burnley', stadium:'Turf Moor', city:'Burnley', league:'CH', lat:53.7890, lon:-2.2302, aliases:['clarets'] },
+  { id:'car', name:'Cardiff City', stadium:'Cardiff City Stadium', city:'Cardiff', league:'CH', lat:51.4728, lon:-3.2031, aliases:['cardiff','bluebirds'] },
+  { id:'cha', name:'Charlton Athletic', stadium:'The Valley', city:'London', league:'CH', lat:51.4864, lon:0.0366, aliases:['charlton','addicks'] },
+  { id:'der', name:'Derby County', stadium:'Pride Park Stadium', city:'Derby', league:'CH', lat:52.9150, lon:-1.4472, aliases:['derby','rams'] },
+  { id:'lin', name:'Lincoln City', stadium:'Sincil Bank', city:'Lincoln', league:'CH', lat:53.2183, lon:-0.5408, aliases:['lincoln','imps'] },
+  { id:'mid', name:'Middlesbrough', stadium:'Riverside Stadium', city:'Middlesbrough', league:'CH', lat:54.5783, lon:-1.2169, aliases:['boro','middlesborough'] },
+  { id:'mil', name:'Millwall', stadium:'The Den', city:'London', league:'CH', lat:51.4859, lon:-0.0509, aliases:['lions'] },
+  { id:'nor', name:'Norwich City', stadium:'Carrow Road', city:'Norwich', league:'CH', lat:52.6221, lon:1.3091, aliases:['norwich','canaries'] },
+  { id:'por', name:'Portsmouth', stadium:'Fratton Park', city:'Portsmouth', league:'CH', lat:50.7964, lon:-1.0639, aliases:['pompey'] },
+  { id:'pne', name:'Preston North End', stadium:'Deepdale', city:'Preston', league:'CH', lat:53.7722, lon:-2.6881, aliases:['preston','pne','lilywhites'] },
+  { id:'qpr', name:'Queens Park Rangers', stadium:'Loftus Road', city:'London', league:'CH', lat:51.5092, lon:-0.2322, aliases:['qpr','rangers','hoops'] },
+  { id:'shu', name:'Sheffield United', stadium:'Bramall Lane', city:'Sheffield', league:'CH', lat:53.3703, lon:-1.4708, aliases:['blades','sheff utd','sheffield utd'] },
+  { id:'sou', name:'Southampton', stadium:"St Mary's Stadium", city:'Southampton', league:'CH', lat:50.9058, lon:-1.3911, aliases:['saints'] },
+  { id:'sto', name:'Stoke City', stadium:'bet365 Stadium', city:'Stoke-on-Trent', league:'CH', lat:52.9883, lon:-2.1756, aliases:['stoke','potters'] },
+  { id:'swa', name:'Swansea City', stadium:'Swansea.com Stadium', city:'Swansea', league:'CH', lat:51.6428, lon:-3.9347, aliases:['swansea','swans'] },
+  { id:'wat', name:'Watford', stadium:'Vicarage Road', city:'Watford', league:'CH', lat:51.6498, lon:-0.4015, aliases:['hornets'] },
+  { id:'wba', name:'West Bromwich Albion', stadium:'The Hawthorns', city:'West Bromwich', league:'CH', lat:52.5090, lon:-1.9639, aliases:['west brom','wba','baggies'] },
+  { id:'whu', name:'West Ham United', stadium:'London Stadium', city:'London', league:'CH', lat:51.5387, lon:-0.0166, aliases:['west ham','hammers','irons'] },
+  { id:'wol', name:'Wolverhampton Wanderers', stadium:'Molineux Stadium', city:'Wolverhampton', league:'CH', lat:52.5902, lon:-2.1304, aliases:['wolves','wolverhampton'] },
+  { id:'wrx', name:'Wrexham', stadium:'Racecourse Ground', city:'Wrexham', league:'CH', lat:53.0521, lon:-3.0042, aliases:['red dragons','wrexham afc'] },
+
+  // EFL LEAGUE ONE (24) — 2026-27
+  { id:'wim', name:'AFC Wimbledon', stadium:'Plough Lane', city:'London', league:'LO', lat:51.4314, lon:-0.1867, aliases:['wimbledon','dons'] },
+  { id:'bar_e', name:'Barnsley', stadium:'Oakwell', city:'Barnsley', league:'LO', lat:53.5522, lon:-1.4675, aliases:['tykes'] },
+  { id:'blp', name:'Blackpool', stadium:'Bloomfield Road', city:'Blackpool', league:'LO', lat:53.8047, lon:-3.0481, aliases:['tangerines','seasiders'] },
+  { id:'bra', name:'Bradford City', stadium:'Valley Parade', city:'Bradford', league:'LO', lat:53.8042, lon:-1.7589, aliases:['bradford','bantams'] },
+  { id:'brm', name:'Bromley', stadium:'Hayes Lane', city:'London', league:'LO', lat:51.3906, lon:0.0211, aliases:['ravens'] },
+  { id:'btn', name:'Burton Albion', stadium:'Pirelli Stadium', city:'Burton upon Trent', league:'LO', lat:52.8219, lon:-1.6272, aliases:['burton','brewers'] },
+  { id:'cam', name:'Cambridge United', stadium:'Abbey Stadium', city:'Cambridge', league:'LO', lat:52.2128, lon:0.1544, aliases:['cambridge'] },
+  { id:'don', name:'Doncaster Rovers', stadium:'Eco-Power Stadium', city:'Doncaster', league:'LO', lat:53.5097, lon:-1.1139, aliases:['doncaster','donny'] },
+  { id:'hud', name:'Huddersfield Town', stadium:'Kirklees Stadium', city:'Huddersfield', league:'LO', lat:53.6542, lon:-1.7683, aliases:['huddersfield','terriers'] },
+  { id:'lei', name:'Leicester City', stadium:'King Power Stadium', city:'Leicester', league:'LO', lat:52.6203, lon:-1.1422, aliases:['leicester','foxes'] },
+  { id:'ley', name:'Leyton Orient', stadium:'Brisbane Road', city:'London', league:'LO', lat:51.5601, lon:-0.0126, aliases:['orient','o'] },
+  { id:'lut', name:'Luton Town', stadium:'Kenilworth Road', city:'Luton', league:'LO', lat:51.8842, lon:-0.4317, aliases:['luton','hatters'] },
+  { id:'man_e', name:'Mansfield Town', stadium:'Field Mill', city:'Mansfield', league:'LO', lat:53.1381, lon:-1.2006, aliases:['mansfield','stags'] },
+  { id:'mkd', name:'Milton Keynes Dons', stadium:'Stadium MK', city:'Milton Keynes', league:'LO', lat:52.0097, lon:-0.7333, aliases:['mk dons','milton keynes'] },
+  { id:'nco', name:'Notts County', stadium:'Meadow Lane', city:'Nottingham', league:'LO', lat:52.9425, lon:-1.1372, aliases:['notts','magpies notts'] },
+  { id:'oxf', name:'Oxford United', stadium:'Kassam Stadium', city:'Oxford', league:'LO', lat:51.7164, lon:-1.2081, aliases:['oxford','u'] },
+  { id:'pet', name:'Peterborough United', stadium:'London Road Stadium', city:'Peterborough', league:'LO', lat:52.5648, lon:-0.2404, aliases:['peterborough','posh'] },
+  { id:'ply', name:'Plymouth Argyle', stadium:'Home Park', city:'Plymouth', league:'LO', lat:50.3881, lon:-4.1508, aliases:['plymouth','argyle','pilgrims'] },
+  { id:'rea', name:'Reading', stadium:'Madejski Stadium', city:'Reading', league:'LO', lat:51.4222, lon:-0.9828, aliases:['royals'] },
+  { id:'shw', name:'Sheffield Wednesday', stadium:'Hillsborough Stadium', city:'Sheffield', league:'LO', lat:53.4114, lon:-1.5006, aliases:['wednesday','owls','sheff wed','sheffield wed'] },
+  { id:'ste', name:'Stevenage', stadium:'Broadhall Way', city:'Stevenage', league:'LO', lat:51.8897, lon:-0.1936, aliases:['boro stevenage'] },
+  { id:'stk', name:'Stockport County', stadium:'Edgeley Park', city:'Stockport', league:'LO', lat:53.3997, lon:-2.1664, aliases:['stockport','county'] },
+  { id:'wig', name:'Wigan Athletic', stadium:'Brick Community Stadium', city:'Wigan', league:'LO', lat:53.5478, lon:-2.6539, aliases:['wigan','latics'] },
+  { id:'wyc', name:'Wycombe Wanderers', stadium:'Adams Park', city:'High Wycombe', league:'LO', lat:51.6306, lon:-0.8003, aliases:['wycombe','chairboys'] },
+
+  // EFL LEAGUE TWO (24) — 2026-27
+  { id:'acc', name:'Accrington Stanley', stadium:'Crown Ground', city:'Accrington', league:'LT', lat:53.7653, lon:-2.3711, aliases:['accrington','stanley'] },
+  { id:'brn', name:'Barnet', stadium:'The Hive Stadium', city:'London', league:'LT', lat:51.6025, lon:-0.2917, aliases:['bees barnet'] },
+  { id:'brr', name:'Bristol Rovers', stadium:'Memorial Stadium', city:'Bristol', league:'LT', lat:51.4861, lon:-2.5831, aliases:['gas','pirates'] },
+  { id:'chl', name:'Cheltenham Town', stadium:'Whaddon Road', city:'Cheltenham', league:'LT', lat:51.9061, lon:-2.0603, aliases:['cheltenham'] },
+  { id:'chs', name:'Chesterfield', stadium:'SMH Group Stadium', city:'Chesterfield', league:'LT', lat:53.2536, lon:-1.4272, aliases:['spireites'] },
+  { id:'col', name:'Colchester United', stadium:'Colchester Community Stadium', city:'Colchester', league:'LT', lat:51.9233, lon:0.8978, aliases:['colchester'] },
+  { id:'cra', name:'Crawley Town', stadium:'Broadfield Stadium', city:'Crawley', league:'LT', lat:51.0997, lon:-0.1947, aliases:['crawley'] },
+  { id:'cre', name:'Crewe Alexandra', stadium:'Gresty Road', city:'Crewe', league:'LT', lat:53.0875, lon:-2.4358, aliases:['crewe','alex'] },
+  { id:'exe', name:'Exeter City', stadium:'St James Park', city:'Exeter', league:'LT', lat:50.7306, lon:-3.5214, aliases:['exeter','grecians'] },
+  { id:'fle', name:'Fleetwood Town', stadium:'Highbury Stadium', city:'Fleetwood', league:'LT', lat:53.9164, lon:-3.0250, aliases:['fleetwood','cod army'] },
+  { id:'gil', name:'Gillingham', stadium:'Priestfield Stadium', city:'Gillingham', league:'LT', lat:51.3842, lon:0.5608, aliases:['gills'] },
+  { id:'gri', name:'Grimsby Town', stadium:'Blundell Park', city:'Cleethorpes', league:'LT', lat:53.5703, lon:-0.0464, aliases:['grimsby','mariners'] },
+  { id:'newp', name:'Newport County', stadium:'Rodney Parade', city:'Newport', league:'LT', lat:51.5883, lon:-2.9878, aliases:['newport','exiles'] },
+  { id:'nth', name:'Northampton Town', stadium:'Sixfields Stadium', city:'Northampton', league:'LT', lat:52.2353, lon:-0.9333, aliases:['northampton','cobblers'] },
+  { id:'old', name:'Oldham Athletic', stadium:'Boundary Park', city:'Oldham', league:'LT', lat:53.5553, lon:-2.1286, aliases:['oldham','latics oldham'] },
+  { id:'pvl', name:'Port Vale', stadium:'Vale Park', city:'Stoke-on-Trent', league:'LT', lat:53.0500, lon:-2.1925, aliases:['vale','valiants'] },
+  { id:'roc', name:'Rochdale', stadium:'Spotland Stadium', city:'Rochdale', league:'LT', lat:53.6211, lon:-2.1797, aliases:['dale'] },
+  { id:'rot', name:'Rotherham United', stadium:'New York Stadium', city:'Rotherham', league:'LT', lat:53.4281, lon:-1.3619, aliases:['rotherham','millers'] },
+  { id:'sal', name:'Salford City', stadium:'Moor Lane', city:'Salford', league:'LT', lat:53.5133, lon:-2.2769, aliases:['salford','ammies'] },
+  { id:'shr', name:'Shrewsbury Town', stadium:'New Meadow', city:'Shrewsbury', league:'LT', lat:52.6886, lon:-2.7492, aliases:['shrewsbury','shrews','salop'] },
+  { id:'swi', name:'Swindon Town', stadium:'County Ground', city:'Swindon', league:'LT', lat:51.5644, lon:-1.7706, aliases:['swindon'] },
+  { id:'tra', name:'Tranmere Rovers', stadium:'Prenton Park', city:'Birkenhead', league:'LT', lat:53.3739, lon:-3.0325, aliases:['tranmere'] },
+  { id:'wal', name:'Walsall', stadium:'Bescot Stadium', city:'Walsall', league:'LT', lat:52.5653, lon:-1.9906, aliases:['saddlers'] },
+  { id:'yor', name:'York City', stadium:'York Community Stadium', city:'York', league:'LT', lat:53.9875, lon:-1.0508, aliases:['york','minstermen'] },
+
 
   // LA LIGA (20) — 2026-27
   { id:'ath', name:'Athletic Club', stadium:'San Mamés', city:'Bilbao', league:'LL', lat:43.2641, lon:-2.9494, aliases:['athletic bilbao','bilbao','athletic'] },
@@ -1985,29 +2065,32 @@ function t5PlayChime(ok = true) {
 }
 
 let t5League = 'ALL';
-let t5Found = JSON.parse(localStorage.getItem('aa_top5_v5_found') || '[]');
+let t5Found = JSON.parse(localStorage.getItem('aa_top5_v6_found') || '[]');
 let t5Last = null;
 let t5ShowMissing = false;
 let t5TimerId = null;
-let t5Seconds = parseInt(localStorage.getItem('aa_top5_v5_sec') || '0', 10) || 0;
+let t5Seconds = parseInt(localStorage.getItem('aa_top5_v6_sec') || '0', 10) || 0;
 let t5Running = false;
 
 function t5LeagueMeta(id) {
   return TOP5_LEAGUES.find(l => l.id === id) || TOP5_LEAGUES[0];
 }
 function t5LeagueLabel(id) {
-  return { PL:'Premier League', LL:'La Liga', SA:'Serie A', BL:'Bundesliga', L1:'Ligue 1' }[id] || id;
+  return { PL:'Premier League', CH:'Championship', LO:'League One', LT:'League Two', LL:'La Liga', SA:'Serie A', BL:'Bundesliga', L1:'Ligue 1', ENG92:'England (The 92)' }[id] || id;
 }
-function t5Pool() {
-  return t5League === 'ALL' ? TOP5_CLUBS : TOP5_CLUBS.filter(c => c.league === t5League);
+const ENG92_SET = new Set(['PL','CH','LO','LT']);
+function t5Pool(lg = t5League) {
+  if (lg === 'ALL') return TOP5_CLUBS;
+  if (lg === 'ENG92') return TOP5_CLUBS.filter(c => ENG92_SET.has(c.league));
+  return TOP5_CLUBS.filter(c => c.league === lg);
 }
 function t5FmtTime(sec) {
   const m = Math.floor(sec / 60), s = sec % 60;
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 function t5Save() {
-  localStorage.setItem('aa_top5_v5_found', JSON.stringify(t5Found));
-  localStorage.setItem('aa_top5_v5_sec', String(t5Seconds));
+  localStorage.setItem('aa_top5_v6_found', JSON.stringify(t5Found));
+  localStorage.setItem('aa_top5_v6_sec', String(t5Seconds));
 }
 function t5MatchClub(raw, pool) {
   const q = t5Norm(raw);
@@ -2039,21 +2122,36 @@ function runTop5Clubs(stage) {
       t5Seconds++;
       const el = document.getElementById('t5Timer');
       if (el) el.textContent = t5FmtTime(t5Seconds);
-      if (t5Seconds % 5 === 0) localStorage.setItem('aa_top5_v5_sec', String(t5Seconds));
+      if (t5Seconds % 5 === 0) localStorage.setItem('aa_top5_v6_sec', String(t5Seconds));
     }, 1000);
   };
 
   let currentZoom = null, currentSvg = null, currentG = null, currentProj = null;
 
+  const loadHighResEurope = () => {
+    if (window.__worldTopo50m || window.__worldTopo50mLoading) return;
+    window.__worldTopo50mLoading = true;
+    fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json')
+      .then(r => r.json())
+      .then(data => {
+        window.__worldTopo50m = data;
+        window.__worldTopo50mLoading = false;
+        if (activeGame === 'top5clubs') renderMap();
+      })
+      .catch(() => { window.__worldTopo50mLoading = false; });
+  };
+
   const renderMap = () => {
     const box = document.getElementById('t5MapBox');
-    if (!box || typeof d3 === 'undefined' || !worldTopo || typeof topojson === 'undefined') {
-      if (box) box.innerHTML = `<div class="muted" style="padding:24px;text-align:center;">Loading Europe map…</div>`;
+    const activeTopo = window.__worldTopo50m || worldTopo;
+    if (!window.__worldTopo50m) loadHighResEurope();
+    if (!box || typeof d3 === 'undefined' || !activeTopo || typeof topojson === 'undefined') {
+      if (box) box.innerHTML = `<div class="muted" style="padding:24px;text-align:center;">Loading HD Europe map…</div>`;
       return;
     }
     const w = box.clientWidth || 760, h = box.clientHeight || 390;
     const meta = t5LeagueMeta(t5League);
-    const allFeats = topojson.feature(worldTopo, worldTopo.objects.countries).features;
+    const allFeats = topojson.feature(activeTopo, activeTopo.objects.countries).features;
     const targetFeats = allFeats.filter(f => meta.ccn3s.includes(String(f.id).padStart(3, '0')));
     const bgFeats = allFeats.filter(f => !meta.ccn3s.includes(String(f.id).padStart(3, '0')));
 
@@ -2079,7 +2177,8 @@ function runTop5Clubs(stage) {
       .attr('d', path)
       .attr('fill', '#111827')
       .attr('stroke', 'rgba(255,255,255,0.08)')
-      .attr('stroke-width', 0.6);
+      .attr('stroke-width', 0.5)
+      .attr('stroke-linejoin', 'round');
 
     g.selectAll('path.fg')
       .data(targetFeats).enter().append('path')
@@ -2087,7 +2186,8 @@ function runTop5Clubs(stage) {
       .attr('fill', meta.id === 'ALL' ? '#1e6b45' : meta.color)
       .attr('fill-opacity', meta.id === 'ALL' ? 0.85 : 0.72)
       .attr('stroke', '#e5ffe9')
-      .attr('stroke-width', 1.15);
+      .attr('stroke-width', 1.0)
+      .attr('stroke-linejoin', 'round');
 
     const pool = t5Pool();
     const foundSet = new Set(t5Found);
@@ -2136,7 +2236,7 @@ function runTop5Clubs(stage) {
     const foundSet = new Set(t5Found);
     const poolFound = pool.filter(c => foundSet.has(c.id));
     const chips = TOP5_LEAGUES.map(l => {
-      const lp = l.id === 'ALL' ? TOP5_CLUBS : TOP5_CLUBS.filter(c => c.league === l.id);
+      const lp = t5Pool(l.id);
       const lf = lp.filter(c => foundSet.has(c.id)).length;
       return `<button class="t5-chip ${t5League === l.id ? 'active' : ''}" data-t5-lg="${l.id}">${l.label} <span style="opacity:.75;">${lf}/${lp.length}</span></button>`;
     }).join('');
@@ -2154,7 +2254,7 @@ function runTop5Clubs(stage) {
     }).join('');
 
     stage.innerHTML = `
-      <div class="eyebrow" style="text-align:center;">⚽ The 96 • Europe’s Top 5 Leagues (2026–27)</div>
+      <div class="eyebrow" style="text-align:center;">⚽ The 168 • England’s 92 + La Liga, Serie A, Bundesliga &amp; Ligue 1 (2026–27)</div>
       <div class="t5-leagues">${chips}</div>
       <div class="t5-hud">
         <div class="t5-count"><span>${poolFound.length}</span> / ${pool.length} found</div>
@@ -2167,7 +2267,7 @@ function runTop5Clubs(stage) {
         <button class="btn btn-red" id="t5EnterBtn">Enter</button>
       </div>
       <div class="t5-actions">
-        <span class="muted" style="font-size:12px;">${msgHtml || 'Nicknames work: Spurs, Barca, Real, Atleti, Inter, Juve, BVB, PSG. Progress saves in this browser.'}</span>
+        <span class="muted" style="font-size:12px;">${msgHtml || 'Nicknames work: Spurs, Boro, Posh, Pompey, Wolves, Barca, Real, Atleti, Inter, Juve, BVB, PSG. Saves in this browser.'}</span>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button class="btn" id="t5ToggleMissing">${t5ShowMissing ? 'Hide Missing' : 'Show Missing'}</button>
           <button class="btn" id="t5ResetBtn">Reset Run</button>
