@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Absolute Atlas — Geography Vault v2</title>
+<title>Absolute Atlas — Geography Vault v4</title>
 <meta name="theme-color" content="#070709" />
 <link rel="manifest" href="./manifest.json" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -272,6 +272,51 @@
   .geo-photo { width: 100%; max-width: 480px; height: 250px; object-fit: cover; border-radius: 16px; border: 1px solid var(--gold-border); display: block; margin: 10px auto; background: #09090d; }
   .hop-pill { display: inline-flex; align-items: center; gap: 5px; background: #1a1a22; border: 1px solid var(--gold-border); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 800; color: var(--gold); }
 
+
+/* Guess the Flag (v4) */
+.gtf-regions { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:12px 0 18px; }
+.gtf-chip {
+  padding:8px 14px; border-radius:999px; border:1px solid rgba(255,255,255,0.12);
+  background:rgba(255,255,255,0.04); color:var(--text,#f4f1ea); cursor:pointer;
+  font-size:13px; font-weight:600; transition:all .16s ease;
+}
+.gtf-chip:hover { border-color:rgba(212,175,55,0.55); background:rgba(212,175,55,0.12); }
+.gtf-chip.active {
+  background:linear-gradient(135deg,#d4af37,#b89228); color:#111; border-color:#d4af37;
+  box-shadow:0 4px 16px rgba(212,175,55,0.28);
+}
+.gtf-stats { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-bottom:14px; font-size:13px; }
+.gtf-pill {
+  padding:6px 12px; border-radius:10px; background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.09);
+}
+.gtf-flag-wrap {
+  display:flex; justify-content:center; align-items:center;
+  margin:10px auto 18px; padding:18px; border-radius:16px;
+  background:radial-gradient(circle at center, rgba(212,175,55,0.09), rgba(0,0,0,0.25));
+  border:1px solid rgba(255,255,255,0.08); max-width:440px; min-height:200px;
+}
+.gtf-flag-wrap img {
+  max-width:100%; max-height:210px; width:auto; height:auto;
+  border-radius:10px; box-shadow:0 12px 32px rgba(0,0,0,0.55);
+  object-fit:contain;
+}
+.gtf-opts {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;
+  max-width:620px; margin:0 auto 14px;
+}
+@media (max-width:560px) { .gtf-opts { grid-template-columns:1fr; } }
+.gtf-opt {
+  padding:13px 14px; border-radius:12px; border:1px solid rgba(255,255,255,0.13);
+  background:rgba(255,255,255,0.05); color:var(--text,#f4f1ea); cursor:pointer;
+  font-size:15px; font-weight:600; text-align:center; transition:all .15s ease;
+}
+.gtf-opt:hover:not(:disabled) { border-color:rgba(212,175,55,0.65); background:rgba(212,175,55,0.14); transform:translateY(-1px); }
+.gtf-opt.correct { background:rgba(34,197,94,0.22); border-color:#22c55e; color:#d8ffe6; }
+.gtf-opt.wrong { background:rgba(239,68,68,0.22); border-color:#ef4444; color:#ffe2e2; }
+.gtf-opt:disabled { cursor:default; }
+.gtf-actions { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:10px; }
+
 </style>
 </head>
 <body>
@@ -281,7 +326,7 @@
         <div class="brand-badge">🌍</div>
         <div>
           <div class="brand-title font-display">ABSOLUTE <span>ATLAS</span></div>
-          <div class="brand-sub">GEOGRAPHY VAULT • V2</div>
+          <div class="brand-sub">GEOGRAPHY VAULT • V4</div>
         </div>
       </div>
       <nav class="nav-pills">
@@ -370,10 +415,11 @@
     <!-- 3. GAMES (All 10 + Higher/Lower + Flag Sprint) -->
     <section id="view-games" class="view">
       <div class="panel panel-gold">
-        <div class="eyebrow">🎮 12 Playable Geography Games</div>
+        <div class="eyebrow">🎮 13 Playable Geography Games</div>
         <h1 class="h1 font-display">Geography Game Arcade</h1>
         <p class="muted">All 10 classic map, flag, silhouette &amp; clue games — plus Higher/Lower and 60s Flag Sprint.</p>
         <div class="game-picker" id="gamePicker">
+          <button class="g-btn" data-game="guessflag"><span>🏳️ Guess the Flag</span><small>World or by continent</small></button>
           <button class="g-btn active" data-game="farflung"><span>1. 🧭 FarFlung</span><small>Rarer pick = more km</small></button>
           <button class="g-btn" data-game="maptap"><span>2. 🎯 MapTap</span><small>Tap city/country on map</small></button>
           <button class="g-btn" data-game="mixing"><span>3. 🥣 Mixing Bowl</span><small>2-country hybrid map</small></button>
@@ -635,7 +681,7 @@ function renderAtlasGrid() {
     if (activeRegion !== 'All' && c.region !== activeRegion) return false;
     if (!q) return true;
     return c.name.toLowerCase().includes(q) || c.capital.toLowerCase().includes(q) || (c.langs || '').toLowerCase().includes(q);
-  }).slice(0, 80);
+  });
 
   const grid = document.getElementById('atlasGrid');
   grid.innerHTML = list.map(c => `
@@ -1115,6 +1161,7 @@ renderGame = function () {
   if (sprintTimer) { clearInterval(sprintTimer); sprintTimer = null; }
   const stage = document.getElementById('gameStage');
   const map = {
+    guessflag: runGuessTheFlag,
     farflung: runFarFlung,
     maptap: runMapTap,
     mixing: runMixingBowl,
@@ -1137,17 +1184,25 @@ const FARFLUNG_CLUES = [
   { clue:'A country that spans two continents', valid:['Russia','Turkey','Kazakhstan','Egypt','Indonesia','Azerbaijan','Georgia','Armenia','Cyprus'], rare:['Azerbaijan','Georgia','Kazakhstan','Armenia'] },
   { clue:'A country where Portuguese is an official language', valid:['Portugal','Brazil','Angola','Mozambique','Cape Verde','Guinea-Bissau','East Timor','Equatorial Guinea','Sao Tome and Principe'], rare:['Cape Verde','Guinea-Bissau','East Timor','Mozambique'] },
   { clue:'A country that shares a land border with India', valid:['Pakistan','China','Nepal','Bhutan','Bangladesh','Myanmar'], rare:['Bhutan','Myanmar','Nepal'] },
-  { clue:'A country whose capital is NOT its largest city', valid:['Switzerland','Netherlands','Turkey','Australia','New Zealand','Canada','United States','Brazil','South Africa','Nigeria','India','China','Morocco','Vietnam','United Arab Emirates'], rare:['Morocco','Vietnam','Nigeria','New Zealand'] }
+  { clue:'A country whose capital is NOT its largest city', valid:['Switzerland','Netherlands','Turkey','Australia','New Zealand','Canada','United States','Brazil','South Africa','Nigeria','India','China','Morocco','Vietnam','United Arab Emirates'], rare:['Morocco','Vietnam','Nigeria','New Zealand'] },
+  { clue:'A landlocked country in South America', valid:['Bolivia','Paraguay'], rare:['Paraguay'] },
+  { clue:'A landlocked country in Asia', valid:['Mongolia','Kazakhstan','Uzbekistan','Turkmenistan','Kyrgyzstan','Tajikistan','Afghanistan','Nepal','Bhutan','Laos','Armenia','Azerbaijan'], rare:['Kyrgyzstan','Tajikistan','Laos','Turkmenistan'] },
+  { clue:'A country that lies on the Equator', valid:['Ecuador','Colombia','Brazil','Gabon','Republic of the Congo','DR Congo','Uganda','Kenya','Somalia','Maldives','Indonesia','Kiribati','Sao Tome and Principe'], rare:['Kiribati','Gabon','Sao Tome and Principe','Maldives'] },
+  { clue:'An island nation in the Indian Ocean', valid:['Sri Lanka','Madagascar','Maldives','Mauritius','Seychelles','Comoros'], rare:['Comoros','Seychelles','Mauritius'] },
+  { clue:'A country whose name starts with the letter Z', valid:['Zambia','Zimbabwe'], rare:['Zambia'] },
+  { clue:'A country bordering Germany', valid:['Denmark','Poland','Czechia','Austria','Switzerland','France','Luxembourg','Belgium','Netherlands'], rare:['Luxembourg','Denmark','Czechia'] },
+  { clue:'A Spanish-speaking country in South America', valid:['Argentina','Chile','Colombia','Peru','Venezuela','Ecuador','Bolivia','Paraguay','Uruguay'], rare:['Paraguay','Uruguay','Bolivia'] }
 ];
 function runFarFlung(stage) {
+  const deck = shuffle(FARFLUNG_CLUES).slice(0, 5);
   let idx = 0, totalKm = 0;
   const draw = () => {
-    if (idx >= FARFLUNG_CLUES.length) {
+    if (idx >= deck.length) {
       stage.innerHTML = `<div style="text-align:center;padding:24px;"><div class="eyebrow">Expedition Complete</div><h2 class="h1 font-display">${totalKm} / 500 km</h2><p class="muted" style="margin:8px 0 14px;">Rarer answers carried you farther!</p><button class="btn btn-gold" id="ffAgain">↻ New Expedition</button></div>`;
       document.getElementById('ffAgain').onclick = () => runFarFlung(stage);
       return;
     }
-    const q = FARFLUNG_CLUES[idx];
+    const q = deck[idx];
     stage.innerHTML = `
       ${datalistHtml()}
       <div class="row-between"><div class="eyebrow">🧭 FarFlung • Clue ${idx+1}/5</div><div class="xp-chip">${totalKm} km</div></div>
@@ -1173,7 +1228,8 @@ function runFarFlung(stage) {
 
 // 2. MapTap — click named country/capital on world map, scored by km
 function runMapTap(stage) {
-  const pool = CORE_COUNTRIES.filter(c => c.ccn3);
+  const allMap = COUNTRIES.filter(c => c.ccn3 && getCountryFeature(c));
+  const pool = allMap.length > 50 ? allMap : CORE_COUNTRIES.filter(c => c.ccn3);
   const target = pool[Math.floor(Math.random() * pool.length)];
   stage.innerHTML = `
     <div class="row-between">
@@ -1195,7 +1251,8 @@ function runMapTap(stage) {
 
 // 3. Mixing Bowl — 2 countries sliced top/bottom into 1 hybrid SVG
 function runMixingBowl(stage) {
-  const pool = CORE_COUNTRIES.filter(c => getCountryFeature(c));
+  const allSil = COUNTRIES.filter(c => getCountryFeature(c));
+  const pool = allSil.length > 50 ? allSil : CORE_COUNTRIES.filter(c => getCountryFeature(c));
   if (pool.length < 4) {
     stage.innerHTML = `<p class="muted" style="text-align:center;padding:24px;">World map outlines are still loading — click again in a second!</p>`;
     return;
@@ -1290,11 +1347,13 @@ function runFlagle(stage) {
 
 // 5. Pin Drop — clue → pin on world map
 function runPinDropClue(stage) {
-  const pool = CORE_COUNTRIES.filter(c => c.ccn3 && c.note);
+  const allPin = COUNTRIES.filter(c => c.ccn3 && getCountryFeature(c) && (c.note || (c.capital && c.capital !== '—')));
+  const pool = allPin.length > 50 ? allPin : CORE_COUNTRIES.filter(c => c.ccn3 && c.note);
   const target = pool[Math.floor(Math.random() * pool.length)];
+  const pdClue = target.note || `Located in ${target.subregion || target.region}, capital is ${target.capital}, population ~${fmtNum(target.pop)}.`;
   stage.innerHTML = `
     <div class="eyebrow">📍 Pin Drop • Clue Hunt</div>
-    <h2 style="font-size:19px;font-weight:900;margin:6px 0;">“${target.note}”</h2>
+    <h2 style="font-size:19px;font-weight:900;margin:6px 0;">“${pdClue}”</h2>
     <div class="map-box" style="margin-top:10px;"><svg id="pdMapSvg" class="map-svg" viewBox="0 0 960 460"></svg></div>
     <div id="pdFb" style="margin-top:10px;"></div>`;
   drawWorldMap(document.getElementById('pdMapSvg'), true, (d, c, el) => {
@@ -1309,7 +1368,8 @@ function runPinDropClue(stage) {
 
 // 6. Globle — guess countries, heat-color on world map
 function runGloble(stage) {
-  const pool = CORE_COUNTRIES.filter(c => c.ccn3);
+  const allGl = COUNTRIES.filter(c => c.ccn3 && getCountryFeature(c));
+  const pool = allGl.length > 50 ? allGl : CORE_COUNTRIES.filter(c => c.ccn3);
   const target = pool[Math.floor(Math.random() * pool.length)];
   const guesses = [];
   stage.innerHTML = `
@@ -1340,12 +1400,13 @@ function runGloble(stage) {
 
 // 7. Globetrotter — progressive 4-clue mystery destination
 function runGlobetrotter(stage) {
-  const target = CORE_COUNTRIES[Math.floor(Math.random() * CORE_COUNTRIES.length)];
+  const gtPool = COUNTRIES.filter(c => c.capital && c.capital !== '—' && c.region && c.region !== 'Other');
+  const target = (gtPool.length > 50 ? gtPool : CORE_COUNTRIES)[Math.floor(Math.random() * (gtPool.length > 50 ? gtPool.length : CORE_COUNTRIES.length))];
   const clues = [
     `Continent: ${target.region} (${target.subregion})`,
     `Languages spoken: ${target.langs} • Currency: ${target.curr}`,
     `Population: ~${fmtNum(target.pop)} • Area: ${fmtNum(target.area)} km²`,
-    `Capital starts with “${target.capital[0]}” — ${target.note}`
+    `Capital starts with “${target.capital[0]}”${target.note ? ' — ' + target.note : ' (Full capital: ' + target.capital.length + ' letters)'}`
   ];
   let step = 1, done = false;
   const draw = (msg='') => {
@@ -1382,7 +1443,8 @@ function runGlobetrotter(stage) {
 
 // 8. Worldle — exact country silhouette + km + compass arrow
 function runWorldle(stage) {
-  const pool = CORE_COUNTRIES.filter(c => getCountryFeature(c));
+  const allWl = COUNTRIES.filter(c => getCountryFeature(c));
+  const pool = allWl.length > 50 ? allWl : CORE_COUNTRIES.filter(c => getCountryFeature(c));
   if (!pool.length) {
     stage.innerHTML = `<p class="muted" style="text-align:center;padding:24px;">Loading map outlines — try again in a second!</p>`;
     return;
@@ -1422,7 +1484,8 @@ function runWorldle(stage) {
 
 // 9. GeoGuessr (Landmark Photo Edition — Wikipedia thumbnail + world map pin!)
 async function runGeoGuessr(stage) {
-  const pool = CORE_COUNTRIES.filter(c => c.ccn3);
+  const allGg = COUNTRIES.filter(c => c.ccn3 && c.capital && c.capital !== '—' && getCountryFeature(c));
+  const pool = allGg.length > 50 ? allGg : CORE_COUNTRIES.filter(c => c.ccn3);
   const target = pool[Math.floor(Math.random() * pool.length)];
   stage.innerHTML = `
     <div class="eyebrow">📸 GeoGuessr • Landmark Photo Mode</div>
@@ -1457,8 +1520,43 @@ const TRAVLE_ROUTES = [
   { start:'Brazil', end:'Colombia', path:['Brazil','Colombia'], hint:'They share a direct border!' },
   { start:'Poland', end:'Romania', path:['Poland','Ukraine','Romania'], hint:'South-east across Central/Eastern Europe!' }
 ];
+function buildDynamicTravleRoute() {
+  const by3 = new Map(COUNTRIES.filter(c => c.cca3).map(c => [c.cca3, c]));
+  const withB = COUNTRIES.filter(c => c.cca3 && Array.isArray(c.borders) && c.borders.length >= 2);
+  if (withB.length < 30) return null;
+  for (let attempt = 0; attempt < 25; attempt++) {
+    const start = withB[Math.floor(Math.random() * withB.length)];
+    const queue = [[start.cca3]];
+    const seen = new Set([start.cca3]);
+    const candidates = [];
+    while (queue.length && candidates.length < 15) {
+      const path = queue.shift();
+      if (path.length >= 3 && path.length <= 5) candidates.push(path);
+      if (path.length >= 5) continue;
+      const cur = by3.get(path[path.length - 1]);
+      if (!cur || !cur.borders) continue;
+      for (const nb of cur.borders) {
+        if (!seen.has(nb) && by3.has(nb)) {
+          seen.add(nb);
+          queue.push([...path, nb]);
+        }
+      }
+    }
+    if (candidates.length) {
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      const names = chosen.map(code => by3.get(code).name);
+      return {
+        start: names[0],
+        end: names[names.length - 1],
+        path: names,
+        hint: `Shortest route is ${names.length - 1} hops through ${by3.get(chosen[0]).region}!`
+      };
+    }
+  }
+  return null;
+}
 function runTravle(stage) {
-  const r = TRAVLE_ROUTES[Math.floor(Math.random() * TRAVLE_ROUTES.length)];
+  const r = buildDynamicTravleRoute() || TRAVLE_ROUTES[Math.floor(Math.random() * TRAVLE_ROUTES.length)];
   const visited = [r.start];
   const draw = (msg='') => {
     const won = visited[visited.length - 1].toLowerCase() === r.end.toLowerCase();
@@ -1493,6 +1591,180 @@ function runTravle(stage) {
     };
   };
   draw();
+}
+
+
+// === V4: GUESS THE FLAG (World & Continent Modes) ===
+const GTF_REGIONS = [
+  { id: 'World', label: '🌍 World' },
+  { id: 'Asia', label: '🌏 Asia' },
+  { id: 'Europe', label: '🇪🇺 Europe' },
+  { id: 'Africa', label: '🌍 Africa' },
+  { id: 'North America', label: '🌎 North America' },
+  { id: 'South America', label: '🌎 South America' },
+  { id: 'Australia', label: '🦘 Australia' }
+];
+const GTF_SOUTH_AMERICA_FALLBACK = new Set([
+  'argentina','bolivia','brazil','chile','colombia','ecuador','guyana','paraguay','peru','suriname','uruguay','venezuela','french guiana','falkland islands'
+]);
+const GTF_NORTH_AMERICA_FALLBACK = new Set([
+  'united states','canada','mexico','guatemala','belize','honduras','el salvador','nicaragua','costa rica','panama','cuba','jamaica','haiti','dominican republic','bahamas','barbados','trinidad and tobago','saint lucia','grenada','saint vincent and the grenadines','antigua and barbuda','dominica','saint kitts and nevis','puerto rico','greenland'
+]);
+
+function matchesGtfRegion(c, regId) {
+  if (!c || !c.iso || c.iso.length !== 2) return false;
+  if (regId === 'World') return true;
+  const reg = (c.region || '').toLowerCase();
+  const sub = (c.subregion || '').toLowerCase();
+  const nm = (c.name || '').toLowerCase();
+  if (regId === 'Asia') return reg === 'asia';
+  if (regId === 'Europe') return reg === 'europe';
+  if (regId === 'Africa') return reg === 'africa';
+  if (regId === 'North America') {
+    if (reg === 'americas') {
+      if (sub) return /north|central|caribbean/.test(sub);
+      return GTF_NORTH_AMERICA_FALLBACK.has(nm);
+    }
+    return false;
+  }
+  if (regId === 'South America') {
+    if (reg === 'americas') {
+      if (sub) return /south/.test(sub);
+      return GTF_SOUTH_AMERICA_FALLBACK.has(nm);
+    }
+    return false;
+  }
+  if (regId === 'Australia') {
+    return reg === 'oceania' || /australia|new zealand|melanesia|micronesia|polynesia/.test(sub);
+  }
+  return false;
+}
+
+let gtfRegion = 'World';
+let gtfScore = 0;
+let gtfTotal = 0;
+let gtfStreak = 0;
+let gtfBest = parseInt(localStorage.getItem('aa_gtf_best') || '0', 10) || 0;
+let gtfRecent = [];
+
+function runGuessTheFlag(stage) {
+  const getPool = (regId) => COUNTRIES.filter(c => matchesGtfRegion(c, regId));
+
+  const nextQuestion = () => {
+    const pool = getPool(gtfRegion);
+    if (pool.length < 4) {
+      stage.innerHTML = `<div class="muted" style="text-align:center;padding:24px;">Loading flags for <strong>${gtfRegion}</strong>… try again in a second once world data finishes loading.</div>`;
+      return;
+    }
+    let fresh = pool.filter(c => !gtfRecent.includes(c.iso));
+    if (fresh.length === 0) {
+      gtfRecent = [];
+      fresh = pool;
+    }
+    const target = fresh[Math.floor(Math.random() * fresh.length)];
+    gtfRecent.push(target.iso);
+    if (gtfRecent.length > Math.min(25, Math.floor(pool.length / 2))) gtfRecent.shift();
+
+    const distractors = [];
+    const shuffled = pool.filter(c => c.iso !== target.iso).sort(() => Math.random() - 0.5);
+    for (const d of shuffled) {
+      if (distractors.length >= 3) break;
+      distractors.push(d);
+    }
+    const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+
+    const draw = (pickedIso = null) => {
+      const answered = pickedIso !== null;
+      const isRight = pickedIso === target.iso;
+      const regionChips = GTF_REGIONS.map(r => {
+        const cnt = getPool(r.id).length;
+        return `<button class="gtf-chip ${gtfRegion === r.id ? 'active' : ''}" data-gtf-reg="${r.id}">${r.label} <span style="opacity:.7;font-weight:500;">(${cnt})</span></button>`;
+      }).join('');
+
+      const optHtml = options.map(o => {
+        let cls = 'gtf-opt';
+        if (answered) {
+          if (o.iso === target.iso) cls += ' correct';
+          else if (o.iso === pickedIso) cls += ' wrong';
+        }
+        return `<button class="${cls}" data-gtf-opt="${o.iso}" ${answered ? 'disabled' : ''}>${o.name}</button>`;
+      }).join('');
+
+      const subLabel = target.subregion ? `${target.region} • ${target.subregion}` : target.region;
+      const flagSrc = `https://flagcdn.com/w640/${target.iso.toLowerCase()}.png`;
+      const feedback = answered
+        ? `<div class="feedback-box" style="max-width:620px;margin:0 auto;">
+            <strong>${isRight ? '✅ Correct!' : '❌ Not quite — that’s ' + target.name}</strong>
+            <div class="muted" style="margin-top:4px;">Capital: <strong>${target.capital || '—'}</strong> • ${subLabel}</div>
+           </div>`
+        : '';
+
+      stage.innerHTML = `
+        <div class="eyebrow" style="text-align:center;">🏳️ Guess the Flag • ${gtfRegion}</div>
+        <div class="gtf-regions" id="gtfRegions">${regionChips}</div>
+        <div class="gtf-stats">
+          <div class="gtf-pill">Score: <strong>${gtfScore}/${gtfTotal}</strong></div>
+          <div class="gtf-pill">Streak: <strong>🔥 ${gtfStreak}</strong></div>
+          <div class="gtf-pill">Best: <strong>🏆 ${gtfBest}</strong></div>
+        </div>
+        <div class="gtf-flag-wrap">
+          <img src="${flagSrc}" alt="Country flag" loading="eager" />
+        </div>
+        <div class="gtf-opts" id="gtfOpts">${optHtml}</div>
+        ${feedback}
+        <div class="gtf-actions">
+          ${answered
+            ? `<button class="btn btn-gold" id="gtfNext">Next Flag →</button>`
+            : `<button class="btn" id="gtfSkip">Skip Flag</button>`}
+          <button class="btn" id="gtfReset">Reset Score</button>
+        </div>
+      `;
+
+      stage.querySelectorAll('[data-gtf-reg]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          gtfRegion = btn.dataset.gtfReg;
+          gtfRecent = [];
+          nextQuestion();
+        });
+      });
+
+      if (!answered) {
+        stage.querySelectorAll('[data-gtf-opt]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const pick = btn.dataset.gtfOpt;
+            gtfTotal++;
+            if (pick === target.iso) {
+              gtfScore++;
+              gtfStreak++;
+              if (gtfStreak > gtfBest) {
+                gtfBest = gtfStreak;
+                localStorage.setItem('aa_gtf_best', String(gtfBest));
+              }
+              if (typeof userStats !== 'undefined') {
+                userStats.flagHits = (userStats.flagHits || 0) + 1;
+                if (typeof saveStats === 'function') saveStats();
+              }
+              if (typeof addXp === 'function') addXp(10);
+            } else {
+              gtfStreak = 0;
+            }
+            draw(pick);
+          });
+        });
+        document.getElementById('gtfSkip').onclick = () => nextQuestion();
+      } else {
+        document.getElementById('gtfNext').onclick = () => nextQuestion();
+      }
+      document.getElementById('gtfReset').onclick = () => {
+        gtfScore = 0; gtfTotal = 0; gtfStreak = 0; gtfRecent = [];
+        nextQuestion();
+      };
+    };
+
+    draw(null);
+  };
+
+  nextQuestion();
 }
 
 </script>
