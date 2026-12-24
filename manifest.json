@@ -1,0 +1,10 @@
+{
+  "name": "Absolute Atlas — Geography Vault",
+  "short_name": "Absolute Atlas",
+  "description": "Interactive World Atlas, HD Flags, Quizzes, Mini-Games & Deep-Dive Geography Encyclopedia.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#070709",
+  "theme_color": "#070709",
+  "icons": []
+}

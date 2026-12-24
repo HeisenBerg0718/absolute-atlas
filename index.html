@@ -1,0 +1,1500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Absolute Atlas — Geography Vault v2</title>
+<meta name="theme-color" content="#070709" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js" defer></script>
+<style>
+  :root {
+    --bg: #070709;
+    --panel: #101014;
+    --panel-2: #16161c;
+    --gold: #f5c518;
+    --red: #e53935;
+    --green: #10b981;
+    --blue: #38bdf8;
+    --text: #f4f4f5;
+    --muted: #a1a1aa;
+    --border: rgba(255,255,255,0.1);
+    --gold-border: rgba(245,197,24,0.32);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: radial-gradient(circle at 18% 0%, rgba(245,197,24,0.08), transparent 40%),
+                radial-gradient(circle at 86% 6%, rgba(229,57,53,0.09), transparent 36%),
+                var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .font-display { font-family: 'Bebas Neue', Impact, 'Arial Narrow', sans-serif; letter-spacing: 0.04em; }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(7,7,9,0.88); backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    padding: 10px 16px;
+  }
+  .nav-wrap {
+    max-width: 1280px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .brand-badge {
+    width: 38px; height: 38px; border-radius: 12px;
+    background: linear-gradient(135deg, #1b1607, #2c0b0b);
+    border: 1px solid var(--gold-border);
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+    box-shadow: 0 0 20px rgba(245,197,24,0.16);
+  }
+  .brand-title { font-size: 22px; line-height: 1; color: #fff; }
+  .brand-title span { color: var(--red); }
+  .brand-sub { font-size: 9.5px; font-weight: 800; letter-spacing: 0.16em; color: var(--muted); text-transform: uppercase; }
+
+  .nav-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .nav-btn {
+    border: 1px solid rgba(255,255,255,0.12); background: var(--panel); color: #d4d4d8;
+    border-radius: 999px; padding: 7px 14px; font-size: 12px; font-weight: 800; cursor: pointer;
+    transition: all .16s ease;
+  }
+  .nav-btn:hover { border-color: var(--gold); color: #fff; }
+  .nav-btn.active { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 4px 18px rgba(229,57,53,0.35); }
+
+  .xp-chip {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(245,197,24,0.12); border: 1px solid var(--gold-border);
+    border-radius: 999px; padding: 6px 12px; font-size: 11px; font-weight: 900; color: var(--gold);
+  }
+
+  /* Layout */
+  main { max-width: 1280px; margin: 0 auto; padding: 18px 16px 60px; }
+  .view { display: none; animation: fadeIn .22s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .panel {
+    background: linear-gradient(180deg, rgba(20,20,25,0.92), rgba(12,12,16,0.96));
+    border: 1px solid var(--border); border-radius: 22px; padding: 18px;
+  }
+  .panel-gold { border-color: var(--gold-border); }
+  .eyebrow { font-size: 10px; font-weight: 900; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); }
+  .h1 { font-size: 38px; line-height: 1; color: #fff; margin: 4px 0; }
+  .muted { color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+
+  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .input, .select {
+    background: #0a0a0d; color: #fff; border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 999px; padding: 8px 14px; font-size: 12px; font-weight: 600; outline: none;
+  }
+  .input:focus, .select:focus { border-color: var(--gold); }
+  .input { min-width: 220px; flex: 1; max-width: 340px; }
+  .chip {
+    background: #0d0d11; color: #d4d4d8; border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 999px; padding: 6px 12px; font-size: 11px; font-weight: 800; cursor: pointer;
+    transition: all .15s ease;
+  }
+  .chip:hover { border-color: var(--gold); color: var(--gold); }
+  .chip.active { background: var(--gold); border-color: var(--gold); color: #09090b; }
+
+  .btn {
+    border: none; border-radius: 999px; padding: 10px 18px; font-size: 12.5px; font-weight: 900;
+    cursor: pointer; transition: transform .12s ease, opacity .15s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn-red { background: var(--red); color: #fff; box-shadow: 0 6px 20px rgba(229,57,53,0.3); }
+  .btn-gold { background: var(--gold); color: #09090b; }
+  .btn-dark { background: #1c1c23; color: #f4f4f5; border: 1px solid rgba(255,255,255,0.14); }
+
+  /* World Map */
+  .map-box {
+    margin-top: 14px; background: #090d14; border: 1px solid var(--gold-border);
+    border-radius: 20px; overflow: hidden; position: relative; min-height: 360px;
+  }
+  .map-svg { width: 100%; height: 420px; display: block; cursor: grab; }
+  .map-svg:active { cursor: grabbing; }
+  .country-path { stroke: rgba(255,255,255,0.16); stroke-width: 0.5; transition: fill .14s ease; cursor: pointer; }
+  .country-path:hover { fill: var(--gold) !important; stroke: #fff; stroke-width: 0.9; }
+  .map-tooltip {
+    position: absolute; pointer-events: none; z-index: 10; display: none;
+    background: rgba(10,10,14,0.95); border: 1px solid var(--gold-border);
+    border-radius: 12px; padding: 8px 10px; font-size: 11.5px; color: #fff;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.65); min-width: 150px;
+  }
+  .map-tooltip img { width: 24px; height: 16px; border-radius: 3px; object-fit: cover; vertical-align: middle; margin-right: 6px; }
+
+  /* Country Grid */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 16px; }
+  .c-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+    overflow: hidden; cursor: pointer; transition: transform .16s ease, border-color .16s ease;
+    display: flex; flex-direction: column;
+  }
+  .c-card:hover { transform: translateY(-3px); border-color: var(--gold-border); }
+  .c-flag-wrap {
+    height: 124px; background: #0a0a0d; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .c-flag-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .c-region-tag {
+    position: absolute; top: 8px; right: 8px; font-size: 9px; font-weight: 900;
+    background: rgba(0,0,0,0.72); border: 1px solid rgba(255,255,255,0.16);
+    color: var(--gold); padding: 3px 7px; border-radius: 999px; text-transform: uppercase;
+  }
+  .c-body { padding: 12px; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .c-name { font-size: 15px; font-weight: 800; color: #fff; }
+  .c-cap { font-size: 12px; color: var(--gold); font-weight: 700; }
+  .c-meta { font-size: 10.5px; color: var(--muted); margin-top: auto; padding-top: 6px; display: flex; justify-content: space-between; }
+
+  /* Quizzes */
+  .mode-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; margin-top: 14px; }
+  .mode-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px;
+    padding: 14px; cursor: pointer; text-align: left; color: #fff; transition: all .16s ease;
+  }
+  .mode-card:hover { border-color: var(--gold); }
+  .mode-card.active { background: rgba(245,197,24,0.12); border-color: var(--gold); }
+  .mode-card .icon { font-size: 22px; margin-bottom: 6px; }
+  .mode-card .title { font-size: 13.5px; font-weight: 900; }
+  .mode-card .desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .quiz-stage { margin-top: 16px; }
+  .quiz-flag {
+    width: 240px; max-width: 100%; height: 150px; object-fit: cover; border-radius: 14px;
+    border: 2px solid var(--gold-border); box-shadow: 0 12px 30px rgba(0,0,0,0.55); margin: 12px auto; display: block;
+  }
+  .opts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+  @media (max-width: 600px) { .opts-grid { grid-template-columns: 1fr; } }
+  .opt-btn {
+    background: #14141a; color: #fff; border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 14px; padding: 14px 16px; font-size: 13.5px; font-weight: 800;
+    cursor: pointer; text-align: left; transition: all .15s ease;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--gold); background: #1c1c24; }
+  .opt-btn.correct { background: rgba(16,185,129,0.22); border-color: var(--green); color: #6ee7b7; }
+  .opt-btn.wrong { background: rgba(229,57,53,0.22); border-color: var(--red); color: #fca5a5; }
+  .feedback-box {
+    margin-top: 14px; padding: 12px 14px; border-radius: 14px;
+    background: rgba(245,197,24,0.09); border: 1px solid var(--gold-border);
+    font-size: 12.5px; line-height: 1.5;
+  }
+
+  /* Higher / Lower */
+  .hl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  @media (max-width: 640px) { .hl-grid { grid-template-columns: 1fr; } }
+  .hl-card {
+    background: #0c0c10; border: 1px solid var(--border); border-radius: 18px;
+    padding: 16px; text-align: center; cursor: pointer; transition: all .16s ease;
+  }
+  .hl-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .hl-card img { width: 160px; height: 102px; object-fit: cover; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); margin-bottom: 10px; }
+  .hl-stat { font-size: 28px; color: var(--gold); margin-top: 4px; }
+
+  /* Deep Dive Cards */
+  .deep-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 12px; margin-top: 12px; }
+  .deep-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 15px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .deep-card h4 { font-size: 15px; font-weight: 900; color: #fff; }
+  .deep-tag { font-size: 10px; font-weight: 900; color: var(--gold); text-transform: uppercase; letter-spacing: 0.1em; }
+  .deep-pair { display: flex; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+  .deep-pair img { width: 26px; height: 17px; object-fit: cover; border-radius: 3px; }
+
+  /* Stats & Badges */
+  .stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+  .stat-tile { background: #0c0c10; border: 1px solid var(--border); border-radius: 16px; padding: 14px; }
+  .stat-val { font-size: 32px; color: var(--gold); line-height: 1; }
+  .stat-lbl { font-size: 10.5px; color: var(--muted); font-weight: 800; text-transform: uppercase; margin-top: 4px; }
+  .badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 10px; margin-top: 14px; }
+  .badge-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 12px;
+    opacity: 0.45; transition: all .2s ease;
+  }
+  .badge-card.unlocked { opacity: 1; border-color: var(--gold-border); background: rgba(245,197,24,0.08); }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,0.82); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 720px; max-height: 90vh; overflow-y: auto;
+    background: #0f0f13; border: 1px solid var(--gold-border); border-radius: 24px; padding: 20px;
+    box-shadow: 0 28px 90px rgba(0,0,0,0.85); position: relative;
+  }
+  .modal-close {
+    position: sticky; top: 0; float: right; background: #1d1d24; color: #fff;
+    border: 1px solid rgba(255,255,255,0.16); border-radius: 999px; width: 32px; height: 32px;
+    font-size: 16px; cursor: pointer; font-weight: 900;
+  }
+  .modal-media { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+  @media (max-width: 560px) { .modal-media { grid-template-columns: 1fr; } }
+  .modal-img { width: 100%; height: 170px; object-fit: cover; border-radius: 14px; border: 1px solid rgba(255,255,255,0.14); background: #08080a; }
+  .kv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(145px, 1fr)); gap: 8px; margin-top: 10px; }
+  .kv { background: #16161d; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 9px 11px; }
+  .kv .k { font-size: 9.5px; color: var(--muted); text-transform: uppercase; font-weight: 800; }
+  .kv .v { font-size: 13px; color: #fff; font-weight: 800; margin-top: 2px; }
+  .border-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+  .game-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 12px; }
+  .g-btn {
+    background: #0d0d12; color: #e4e4e7; border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 14px; padding: 9px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    text-align: left; transition: all .15s ease; display: flex; flex-direction: column; gap: 2px;
+  }
+  .g-btn small { font-size: 9.5px; font-weight: 600; color: #a1a1aa; }
+  .g-btn:hover { border-color: var(--gold); }
+  .g-btn.active { background: var(--gold); color: #09090b; border-color: var(--gold); }
+  .g-btn.active small { color: rgba(9,9,11,0.72); }
+
+  .flagle-wrap { position: relative; width: 270px; max-width: 100%; height: 180px; margin: 12px auto; border-radius: 14px; overflow: hidden; border: 2px solid var(--gold-border); }
+  .flagle-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .flagle-tiles { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); }
+  .flagle-tile { background: #14141b; border: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; justify-content: center; color: #52525b; font-weight: 900; font-size: 14px; transition: opacity .28s ease, transform .28s ease; }
+  .flagle-tile.open { opacity: 0; transform: scale(0.85); pointer-events: none; }
+
+  .sil-svg { width: 240px; height: 220px; display: block; margin: 10px auto; background: #090d14; border: 1px solid var(--gold-border); border-radius: 16px; }
+  .guess-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+  .guess-log { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .guess-item { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: #15151d; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 8px 12px; font-size: 12px; font-weight: 700; }
+  .heat-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  .geo-photo { width: 100%; max-width: 480px; height: 250px; object-fit: cover; border-radius: 16px; border: 1px solid var(--gold-border); display: block; margin: 10px auto; background: #09090d; }
+  .hop-pill { display: inline-flex; align-items: center; gap: 5px; background: #1a1a22; border: 1px solid var(--gold-border); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 800; color: var(--gold); }
+
+</style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <div class="brand" id="brandHome">
+        <div class="brand-badge">🌍</div>
+        <div>
+          <div class="brand-title font-display">ABSOLUTE <span>ATLAS</span></div>
+          <div class="brand-sub">GEOGRAPHY VAULT • V2</div>
+        </div>
+      </div>
+      <nav class="nav-pills">
+        <button class="nav-btn active" data-view="atlas">🌍 Atlas &amp; Map</button>
+        <button class="nav-btn" data-view="quiz">🎯 Quizzes</button>
+        <button class="nav-btn" data-view="games">🎮 Games</button>
+        <button class="nav-btn" data-view="deep">📚 Deep Dive</button>
+        <button class="nav-btn" data-view="vault">🏆 Vault &amp; Badges</button>
+      </nav>
+      <div class="xp-chip" id="xpBadge">⚡ 0 XP • LVL 1</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. WORLD ATLAS & INTERACTIVE MAP -->
+    <section id="view-atlas" class="view active">
+      <div class="panel panel-gold">
+        <div class="row-between">
+          <div>
+            <div class="eyebrow">🌐 Interactive World Explorer</div>
+            <h1 class="h1 font-display">World Atlas &amp; Flags</h1>
+            <p class="muted">Click any country on the live map or cards below for HD flags, coats of arms, landmark photos, borders &amp; facts.</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span class="chip active" id="toggleMapBtn">🗺️ Hide/Show Map</span>
+            <span class="chip" id="dataStatusChip">Loaded offline core</span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <input id="atlasSearch" class="input" type="search" placeholder="Search country, capital, language..." />
+          <div id="regionChips" style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="chip active" data-region="All">All</button>
+            <button class="chip" data-region="Europe">Europe</button>
+            <button class="chip" data-region="Asia">Asia</button>
+            <button class="chip" data-region="Americas">Americas</button>
+            <button class="chip" data-region="Africa">Africa</button>
+            <button class="chip" data-region="Oceania">Oceania</button>
+          </div>
+        </div>
+
+        <div class="map-box" id="atlasMapBox">
+          <div id="mapTooltip" class="map-tooltip"></div>
+          <svg id="worldMapSvg" class="map-svg" viewBox="0 0 960 460"></svg>
+        </div>
+      </div>
+
+      <div id="atlasGrid" class="grid"></div>
+    </section>
+
+    <!-- 2. QUIZZES -->
+    <section id="view-quiz" class="view">
+      <div class="panel panel-gold">
+        <div class="row-between">
+          <div>
+            <div class="eyebrow">🎯 Active Recall Engine</div>
+            <h1 class="h1 font-display">Geography Quizzes</h1>
+            <p class="muted">Pick a quiz mode and region — missed questions auto-save to your <strong>Weak Spots</strong> deck in Vault &amp; Badges.</p>
+          </div>
+          <select id="quizRegionSel" class="select">
+            <option value="All">🌍 All Regions</option>
+            <option value="Europe">🇪🇺 Europe</option>
+            <option value="Asia">🌏 Asia</option>
+            <option value="Americas">🌎 Americas</option>
+            <option value="Africa">🌍 Africa</option>
+            <option value="Oceania">🌊 Oceania</option>
+          </select>
+        </div>
+
+        <div class="mode-grid" id="quizModeGrid">
+          <button class="mode-card active" data-qmode="capitals"><div class="icon">🏛️</div><div class="title">Capital Clash</div><div class="desc">Countries &amp; capitals (with decoys!)</div></button>
+          <button class="mode-card" data-qmode="flags"><div class="icon">🏳️</div><div class="title">Flag Detective</div><div class="desc">Identify the HD country flag</div></button>
+          <button class="mode-card" data-qmode="decoys"><div class="icon">🪤</div><div class="title">Decoy Buster</div><div class="desc">Bern vs Zurich, Prague vs Bratislava...</div></button>
+          <button class="mode-card" data-qmode="india"><div class="icon">🇮🇳</div><div class="title">India States</div><div class="desc">All 28 States &amp; 8 UTs capitals</div></button>
+          <button class="mode-card" data-qmode="weak"><div class="icon">🔥</div><div class="title">Weak Spots</div><div class="desc">Drill questions you missed before</div></button>
+        </div>
+      </div>
+
+      <div id="quizStage" class="panel quiz-stage">
+        <div style="text-align:center;padding:24px 0;">
+          <button class="btn btn-red" id="startQuizBtn">▶ Start 5-Question Round</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. GAMES (All 10 + Higher/Lower + Flag Sprint) -->
+    <section id="view-games" class="view">
+      <div class="panel panel-gold">
+        <div class="eyebrow">🎮 12 Playable Geography Games</div>
+        <h1 class="h1 font-display">Geography Game Arcade</h1>
+        <p class="muted">All 10 classic map, flag, silhouette &amp; clue games — plus Higher/Lower and 60s Flag Sprint.</p>
+        <div class="game-picker" id="gamePicker">
+          <button class="g-btn active" data-game="farflung"><span>1. 🧭 FarFlung</span><small>Rarer pick = more km</small></button>
+          <button class="g-btn" data-game="maptap"><span>2. 🎯 MapTap</span><small>Tap city/country on map</small></button>
+          <button class="g-btn" data-game="mixing"><span>3. 🥣 Mixing Bowl</span><small>2-country hybrid map</small></button>
+          <button class="g-btn" data-game="flagle"><span>4. 🧩 Flagle</span><small>6-tile flag reveal</small></button>
+          <button class="g-btn" data-game="pindrop"><span>5. 📍 Pin Drop</span><small>Clue → pin on map</small></button>
+          <button class="g-btn" data-game="globle"><span>6. 🔥 Globle</span><small>Heat-color world map</small></button>
+          <button class="g-btn" data-game="globetrotter"><span>7. ✈️ Globetrotter</span><small>Clue-hop destination</small></button>
+          <button class="g-btn" data-game="worldle"><span>8. 🗺️ Worldle</span><small>Outline + km + arrow</small></button>
+          <button class="g-btn" data-game="geoguessr"><span>9. 📸 GeoGuessr</span><small>Landmark photo → map</small></button>
+          <button class="g-btn" data-game="travle"><span>10. 🚂 Travle</span><small>Connect via borders</small></button>
+          <button class="g-btn" data-game="hl"><span>📈 Higher / Lower</span><small>Population duel</small></button>
+          <button class="g-btn" data-game="sprint"><span>⚡ 60s Flag Sprint</span><small>Rapid-fire blitz</small></button>
+        </div>
+      </div>
+      <div id="gameStage" class="panel" style="margin-top:14px;"></div>
+    </section>
+
+    <!-- 4. DEEP DIVE -->
+    <section id="view-deep" class="view">
+      <div class="panel panel-gold">
+        <div class="eyebrow">📚 In-Depth Knowledge</div>
+        <h1 class="h1 font-display">Atlas Deep Dive</h1>
+        <p class="muted">Master classic capital traps, strategic maritime chokepoints, major rivers, and towering mountain ranges.</p>
+      </div>
+
+      <h3 class="font-display" style="font-size:26px;margin-top:18px;color:var(--gold);">🪤 Classic Capital Decoy Traps</h3>
+      <div id="decoyDeepGrid" class="deep-grid"></div>
+
+      <h3 class="font-display" style="font-size:26px;margin-top:22px;color:var(--gold);">⚓ Strategic Straits &amp; Chokepoints</h3>
+      <div id="straitsGrid" class="deep-grid"></div>
+
+      <h3 class="font-display" style="font-size:26px;margin-top:22px;color:var(--gold);">🏔️ Iconic Rivers &amp; Mountain Ranges</h3>
+      <div id="physicalGrid" class="deep-grid"></div>
+    </section>
+
+    <!-- 5. VAULT & BADGES -->
+    <section id="view-vault" class="view">
+      <div class="panel panel-gold">
+        <div class="row-between">
+          <div>
+            <div class="eyebrow">🏆 Your Progress</div>
+            <h1 class="h1 font-display">Explorer Vault &amp; Badges</h1>
+            <p class="muted">All progress, high scores, and weak spots are saved locally in your browser.</p>
+          </div>
+          <button class="btn btn-dark" id="resetStatsBtn">↻ Reset Stats</button>
+        </div>
+        <div class="stat-row" id="vaultStatsRow"></div>
+      </div>
+
+      <div class="panel" style="margin-top:14px;">
+        <h3 class="font-display" style="font-size:24px;color:var(--gold);">🎖️ Achievement Badges</h3>
+        <div class="badge-grid" id="badgesGrid"></div>
+      </div>
+
+      <div class="panel" style="margin-top:14px;">
+        <h3 class="font-display" style="font-size:24px;color:var(--red);">🔥 Missed Questions (Weak Spots)</h3>
+        <div id="weakListBox" class="muted" style="margin-top:8px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Country Deep-Dive Modal -->
+  <div id="countryModal" class="modal-bg">
+    <div class="modal" id="countryModalInner"></div>
+  </div>
+
+<script>
+// === CORE OFFLINE DATASET (Hydrated live with ALL ~250 countries via REST Countries API!) ===
+const CORE_COUNTRIES = [
+  { cca2:'CH', ccn3:'756', name:'Switzerland', capital:'Bern', region:'Europe', subregion:'Western Europe', pop:8900000, area:41284, langs:'German, French, Italian', curr:'CHF', borders:['AUT','FRA','ITA','LIE','DEU'], decoy:'Zurich', note:'Zurich is the largest city and financial hub, but Bern is the federal capital.' },
+  { cca2:'PT', ccn3:'620', name:'Portugal', capital:'Lisbon', region:'Europe', subregion:'Southern Europe', pop:10400000, area:92090, langs:'Portuguese', curr:'EUR', borders:['ESP'], decoy:'Porto', note:'One of Europe’s oldest capitals, famous for Atlantic maritime history.' },
+  { cca2:'CZ', ccn3:'203', name:'Czechia', capital:'Prague', region:'Europe', subregion:'Central Europe', pop:10800000, area:78865, langs:'Czech', curr:'CZK', borders:['AUT','DEU','POL','SVK'], decoy:'Bratislava', note:'Bratislava is Slovakia’s capital — Czechia and Slovakia split in 1993.' },
+  { cca2:'NL', ccn3:'528', name:'Netherlands', capital:'Amsterdam', region:'Europe', subregion:'Western Europe', pop:17900000, area:41850, langs:'Dutch', curr:'EUR', borders:['BEL','DEU'], decoy:'The Hague', note:'The Hague hosts the government and ICJ, but Amsterdam is the constitutional capital.' },
+  { cca2:'HU', ccn3:'348', name:'Hungary', capital:'Budapest', region:'Europe', subregion:'Central Europe', pop:9600000, area:93028, langs:'Hungarian', curr:'HUF', borders:['AUT','HRV','ROU','SRB','SVK','SVN','UKR'], decoy:'Bucharest', note:'Budapest = Hungary (Danube). Bucharest = Romania! Classic exam trap.' },
+  { cca2:'SK', ccn3:'703', name:'Slovakia', capital:'Bratislava', region:'Europe', subregion:'Central Europe', pop:5400000, area:49037, langs:'Slovak', curr:'EUR', borders:['AUT','CZE','HUN','POL','UKR'], decoy:'Prague', note:'The only national capital bordering two other countries (Austria & Hungary).' },
+  { cca2:'RO', ccn3:'642', name:'Romania', capital:'Bucharest', region:'Europe', subregion:'Eastern Europe', pop:19000000, area:238397, langs:'Romanian', curr:'RON', borders:['BGR','HUN','MDA','SRB','UKR'], decoy:'Budapest', note:'Home to the Carpathian Mountains, Transylvania, and the Danube Delta.' },
+  { cca2:'IN', ccn3:'356', name:'India', capital:'New Delhi', region:'Asia', subregion:'Southern Asia', pop:1440000000, area:3287263, langs:'Hindi, English', curr:'INR', borders:['BGD','BTN','MMR','CHN','NPL','PAK'], decoy:'Mumbai', note:'World’s most populous nation; Mumbai is the financial capital, New Delhi is the seat of government.' },
+  { cca2:'JP', ccn3:'392', name:'Japan', capital:'Tokyo', region:'Asia', subregion:'Eastern Asia', pop:124000000, area:377930, langs:'Japanese', curr:'JPY', borders:[], decoy:'Kyoto', note:'Kyoto was the imperial capital for over 1,000 years; Tokyo became capital in 1868.' },
+  { cca2:'CN', ccn3:'156', name:'China', capital:'Beijing', region:'Asia', subregion:'Eastern Asia', pop:1410000000, area:9596961, langs:'Mandarin', curr:'CNY', borders:['AFG','BTN','MMR','IND','KAZ','PRK','KGZ','LAO','MNG','NPL','PAK','RUS','TJK','VNM'], decoy:'Shanghai', note:'Shanghai is the economic powerhouse, while Beijing is the political capital.' },
+  { cca2:'TR', ccn3:'792', name:'Turkey', capital:'Ankara', region:'Asia', subregion:'Western Asia', pop:85300000, area:783562, langs:'Turkish', curr:'TRY', borders:['ARM','AZE','BGR','GEO','GRC','IRN','IRQ','SYR'], decoy:'Istanbul', note:'Istanbul straddles Europe & Asia, but Atatürk moved the capital to central Ankara in 1923.' },
+  { cca2:'AU', ccn3:'036', name:'Australia', capital:'Canberra', region:'Oceania', subregion:'Australia & NZ', pop:26900000, area:7692024, langs:'English', curr:'AUD', borders:[], decoy:'Sydney', note:'Canberra was purpose-built as a compromise between rivals Sydney and Melbourne.' },
+  { cca2:'NZ', ccn3:'554', name:'New Zealand', capital:'Wellington', region:'Oceania', subregion:'Australia & NZ', pop:5200000, area:270467, langs:'English, Māori', curr:'NZD', borders:[], decoy:'Auckland', note:'Auckland is larger, while Wellington is the world’s southernmost sovereign capital.' },
+  { cca2:'CA', ccn3:'124', name:'Canada', capital:'Ottawa', region:'Americas', subregion:'North America', pop:41000000, area:9984670, langs:'English, French', curr:'CAD', borders:['USA'], decoy:'Toronto', note:'Second-largest country by area; Ottawa sits on the border between Ontario and Quebec.' },
+  { cca2:'US', ccn3:'840', name:'United States', capital:'Washington, D.C.', region:'Americas', subregion:'North America', pop:335000000, area:9833517, langs:'English', curr:'USD', borders:['CAN','MEX'], decoy:'New York City', note:'NYC is the largest city & UN HQ, while Washington, D.C. is the federal capital.' },
+  { cca2:'BR', ccn3:'076', name:'Brazil', capital:'Brasília', region:'Americas', subregion:'South America', pop:216000000, area:8515767, langs:'Portuguese', curr:'BRL', borders:['ARG','BOL','COL','GUF','GUY','PRY','PER','SUR','URY','VEN'], decoy:'Rio de Janeiro', note:'Built from scratch in the interior in 1960 to replace Rio de Janeiro.' },
+  { cca2:'ZA', ccn3:'710', name:'South Africa', capital:'Pretoria', region:'Africa', subregion:'Southern Africa', pop:63000000, area:1221037, langs:'11 official', curr:'ZAR', borders:['BWA','LSO','MOZ','NAM','SWZ','ZWE'], decoy:'Johannesburg', note:'Has 3 capitals: Pretoria (executive), Cape Town (legislative), Bloemfontein (judicial).' },
+  { cca2:'NG', ccn3:'566', name:'Nigeria', capital:'Abuja', region:'Africa', subregion:'Western Africa', pop:227000000, area:923768, langs:'English', curr:'NGN', borders:['BEN','CMR','TCD','NER'], decoy:'Lagos', note:'Africa’s most populous country; Abuja replaced coastal Lagos in 1991.' },
+  { cca2:'EG', ccn3:'818', name:'Egypt', capital:'Cairo', region:'Africa', subregion:'Northern Africa', pop:114000000, area:1002450, langs:'Arabic', curr:'EGP', borders:['ISR','LBY','SDN'], decoy:'Alexandria', note:'Controls the vital Suez Canal linking the Mediterranean and Red Seas.' },
+  { cca2:'GB', ccn3:'826', name:'United Kingdom', capital:'London', region:'Europe', subregion:'Northern Europe', pop:68000000, area:242495, langs:'English', curr:'GBP', borders:['IRL'], decoy:'Manchester', note:'Union of England, Scotland, Wales, and Northern Ireland.' },
+  { cca2:'FR', ccn3:'250', name:'France', capital:'Paris', region:'Europe', subregion:'Western Europe', pop:68200000, area:551695, langs:'French', curr:'EUR', borders:['AND','BEL','DEU','ITA','LUX','MCO','ESP','CHE'], decoy:'Lyon', note:'Spans 12 time zones thanks to its overseas territories.' },
+  { cca2:'DE', ccn3:'276', name:'Germany', capital:'Berlin', region:'Europe', subregion:'Western Europe', pop:84500000, area:357114, langs:'German', curr:'EUR', borders:['AUT','BEL','CZE','DNK','FRA','LUX','NLD','POL','CHE'], decoy:'Munich', note:'Borders 9 countries — the second most in Europe after Russia.' },
+  { cca2:'IT', ccn3:'380', name:'Italy', capital:'Rome', region:'Europe', subregion:'Southern Europe', pop:58900000, area:301340, langs:'Italian', curr:'EUR', borders:['AUT','FRA','SMR','SVN','CHE','VAT'], decoy:'Milan', note:'Surrounds two independent enclaves: Vatican City and San Marino.' },
+  { cca2:'ES', ccn3:'724', name:'Spain', capital:'Madrid', region:'Europe', subregion:'Southern Europe', pop:48600000, area:505992, langs:'Spanish', curr:'EUR', borders:['AND','FRA','GIB','PRT','MAR'], decoy:'Barcelona', note:'Shares the Iberian Peninsula with Portugal and holds Ceuta/Melilla in North Africa.' },
+  { cca2:'RU', ccn3:'643', name:'Russia', capital:'Moscow', region:'Europe', subregion:'Eastern Europe', pop:144000000, area:17098242, langs:'Russian', curr:'RUB', borders:['AZE','BLR','CHN','EST','FIN','GEO','KAZ','PRK','LVA','LTU','MNG','NOR','POL','UKR'], decoy:'Saint Petersburg', note:'Largest country on Earth spanning 11 time zones.' },
+  { cca2:'KR', ccn3:'410', name:'South Korea', capital:'Seoul', region:'Asia', subregion:'Eastern Asia', pop:51700000, area:100210, langs:'Korean', curr:'KRW', borders:['PRK'], decoy:'Busan', note:'Home to one of the world’s fastest-growing cultural and tech hubs.' },
+  { cca2:'ID', ccn3:'360', name:'Indonesia', capital:'Jakarta', region:'Asia', subregion:'South-Eastern Asia', pop:279000000, area:1904569, langs:'Indonesian', curr:'IDR', borders:['TLS','MYS','PNG'], decoy:'Bali', note:'Archipelago of 17,000+ islands; building a new capital named Nusantara.' },
+  { cca2:'TH', ccn3:'764', name:'Thailand', capital:'Bangkok', region:'Asia', subregion:'South-Eastern Asia', pop:71800000, area:513120, langs:'Thai', curr:'THB', borders:['MMR','KHM','LAO','MYS'], decoy:'Phuket', note:'Only Southeast Asian nation never colonized by a European power.' },
+  { cca2:'VN', ccn3:'704', name:'Vietnam', capital:'Hanoi', region:'Asia', subregion:'South-Eastern Asia', pop:100000000, area:331212, langs:'Vietnamese', curr:'VND', borders:['KHM','CHN','LAO'], decoy:'Ho Chi Minh City', note:'Ho Chi Minh City (Saigon) is larger; Hanoi is the historic capital in the north.' },
+  { cca2:'AE', ccn3:'784', name:'United Arab Emirates', capital:'Abu Dhabi', region:'Asia', subregion:'Western Asia', pop:9600000, area:83600, langs:'Arabic', curr:'AED', borders:['OMN','SAU'], decoy:'Dubai', note:'Dubai is famous for Burj Khalifa, but Abu Dhabi is the capital of the UAE.' },
+  { cca2:'SA', ccn3:'682', name:'Saudi Arabia', capital:'Riyadh', region:'Asia', subregion:'Western Asia', pop:36900000, area:2149690, langs:'Arabic', curr:'SAR', borders:['IRQ','JOR','KWT','OMN','QAT','ARE','YEM'], decoy:'Jeddah', note:'Largest country in the Middle East; home to Mecca and Medina.' },
+  { cca2:'AR', ccn3:'032', name:'Argentina', capital:'Buenos Aires', region:'Americas', subregion:'South America', pop:46600000, area:2780400, langs:'Spanish', curr:'ARS', borders:['BOL','BRA','CHL','PRY','URY'], decoy:'Córdoba', note:'Home to Aconcagua (6,961 m), the highest peak in the Americas.' },
+  { cca2:'MX', ccn3:'484', name:'Mexico', capital:'Mexico City', region:'Americas', subregion:'North America', pop:129000000, area:1964375, langs:'Spanish', curr:'MXN', borders:['BLZ','GTM','USA'], decoy:'Cancún', note:'Mexico City sits high in a valley at 2,240 m above sea level.' },
+  { cca2:'KE', ccn3:'404', name:'Kenya', capital:'Nairobi', region:'Africa', subregion:'Eastern Africa', pop:55100000, area:580367, langs:'Swahili, English', curr:'KES', borders:['ETH','SOM','SSD','TZA','UGA'], decoy:'Mombasa', note:'Only capital with a national park right inside the city limits.' },
+  { cca2:'MA', ccn3:'504', name:'Morocco', capital:'Rabat', region:'Africa', subregion:'Northern Africa', pop:37800000, area:446550, langs:'Arabic, Berber', curr:'MAD', borders:['DZA','ESH','ESP'], decoy:'Casablanca', note:'Casablanca is the largest city; Rabat is the royal capital.' },
+  { cca2:'NO', ccn3:'578', name:'Norway', capital:'Oslo', region:'Europe', subregion:'Northern Europe', pop:5500000, area:323802, langs:'Norwegian', curr:'NOK', borders:['FIN','SWE','RUS'], decoy:'Bergen', note:'Famous for dramatic glacial fjords and the Midnight Sun.' },
+  { cca2:'SE', ccn3:'752', name:'Sweden', capital:'Stockholm', region:'Europe', subregion:'Northern Europe', pop:10500000, area:450295, langs:'Swedish', curr:'SEK', borders:['FIN','NOR'], decoy:'Gothenburg', note:'Stockholm is built across 14 islands connected by 57 bridges.' },
+  { cca2:'PL', ccn3:'616', name:'Poland', capital:'Warsaw', region:'Europe', subregion:'Central Europe', pop:37600000, area:312696, langs:'Polish', curr:'PLN', borders:['BLR','CZE','DEU','LTU','RUS','SVK','UKR'], decoy:'Kraków', note:'Rebuilt Warsaw’s Old Town brick by brick after WWII.' },
+  { cca2:'GR', ccn3:'300', name:'Greece', capital:'Athens', region:'Europe', subregion:'Southern Europe', pop:10400000, area:131990, langs:'Greek', curr:'EUR', borders:['ALB','BGR','TUR','MKD'], decoy:'Thessaloniki', note:'Birthplace of democracy and the ancient Olympic Games.' }
+];
+
+const INDIA_STATES = [
+  ['Andhra Pradesh','Amaravati'],['Arunachal Pradesh','Itanagar'],['Assam','Dispur'],['Bihar','Patna'],
+  ['Chhattisgarh','Raipur'],['Goa','Panaji'],['Gujarat','Gandhinagar'],['Haryana','Chandigarh'],
+  ['Himachal Pradesh','Shimla'],['Jharkhand','Ranchi'],['Karnataka','Bengaluru'],['Kerala','Thiruvananthapuram'],
+  ['Madhya Pradesh','Bhopal'],['Maharashtra','Mumbai'],['Manipur','Imphal'],['Meghalaya','Shillong'],
+  ['Mizoram','Aizawl'],['Nagaland','Kohima'],['Odisha','Bhubaneswar'],['Punjab','Chandigarh'],
+  ['Rajasthan','Jaipur'],['Sikkim','Gangtok'],['Tamil Nadu','Chennai'],['Telangana','Hyderabad'],
+  ['Tripura','Agartala'],['Uttar Pradesh','Lucknow'],['Uttarakhand','Dehradun'],['West Bengal','Kolkata'],
+  ['Delhi (UT)','New Delhi'],['Jammu & Kashmir (UT)','Srinagar / Jammu'],['Ladakh (UT)','Leh'],
+  ['Chandigarh (UT)','Chandigarh'],['Puducherry (UT)','Puducherry'],['Andaman & Nicobar (UT)','Port Blair'],
+  ['Dadra & Nagar Haveli and Daman & Diu (UT)','Daman'],['Lakshadweep (UT)','Kavaratti']
+];
+
+const STRAITS = [
+  { name:'Strait of Malacca', region:'Southeast Asia', note:'Connects the Indian Ocean to the South China Sea (~25% of world trade passes here).' },
+  { name:'Strait of Hormuz', region:'Middle East', note:'Links the Persian Gulf to the Gulf of Oman — world’s top oil chokepoint.' },
+  { name:'Suez Canal', region:'Egypt', note:'Man-made shortcut connecting the Mediterranean Sea and Red Sea, bypassing Africa.' },
+  { name:'Bab-el-Mandeb', region:'Red Sea / Yemen-Djibouti', note:'“Gate of Tears” separating the Red Sea from the Gulf of Aden.' },
+  { name:'Panama Canal', region:'Central America', note:'Connects Atlantic and Pacific Oceans, saving ships ~13,000 km around South America.' },
+  { name:'Bosphorus Strait', region:'Turkey', note:'Divides European and Asian Istanbul; links the Black Sea to the Mediterranean.' },
+  { name:'Strait of Gibraltar', region:'Spain / Morocco', note:'Only ~13 km wide at its narrowest — separates Europe from Africa.' },
+  { name:'Taiwan Strait', region:'East Asia', note:'Separates Taiwan from mainland China; one of the world’s busiest shipping lanes.' }
+];
+
+const PHYSICAL = [
+  { name:'The Himalayas', kind:'Mountain Range • Asia', note:'Home to Mt. Everest (8,849 m); formed by the Indian & Eurasian tectonic plates colliding.' },
+  { name:'The Andes', kind:'Mountain Range • South America', note:'World’s longest continental mountain chain (~7,000 km) along South America’s west coast.' },
+  { name:'The Nile River', kind:'River • Africa', note:'~6,650 km; flows north through 11 countries into the Mediterranean Sea.' },
+  { name:'Amazon River', kind:'River • South America', note:'Largest river by water discharge, carrying ~20% of all river water entering the oceans.' },
+  { name:'Ganga-Brahmaputra', kind:'River System • South Asia', note:'Creates the Sundarbans — the world’s largest river delta & mangrove forest.' },
+  { name:'Mariana Trench', kind:'Ocean Trench • Pacific', note:'Deepest known point on Earth — Challenger Deep drops nearly 10,984 meters.' }
+];
+
+const BADGES = [
+  { id:'first', icon:'🌱', title:'First Step', desc:'Answer your first question', req: s => s.answered >= 1 },
+  { id:'decoy', icon:'🪤', title:'Decoy Slayer', desc:'Score 5+ in Decoy Buster', req: s => s.decoyHits >= 5 },
+  { id:'flags', icon:'🏳️', title:'Flag Detective', desc:'Get 10+ flags right', req: s => s.flagHits >= 10 },
+  { id:'india', icon:'🇮🇳', title:'India Scholar', desc:'Ace 5+ India States questions', req: s => s.indiaHits >= 5 },
+  { id:'streak', icon:'🔥', title:'Streak Legend', desc:'Hit a 7-answer streak', req: s => s.bestStreak >= 7 },
+  { id:'sprint', icon:'⚡', title:'Sprint Ace', desc:'Score 8+ in 60s Flag Sprint', req: s => s.bestSprint >= 8 },
+  { id:'hl', icon:'📈', title:'Data Wizard', desc:'5+ streak in Higher / Lower', req: s => s.bestHL >= 5 },
+  { id:'explorer', icon:'🌍', title:'World Explorer', desc:'Open 5+ Country Deep-Dives', req: s => s.inspected >= 5 }
+];
+
+// === STATE ===
+const STORAGE_KEY = 'abs_atlas_state_v1';
+let userStats = Object.assign({
+  xp: 0, answered: 0, correct: 0, streak: 0, bestStreak: 0,
+  decoyHits: 0, flagHits: 0, indiaHits: 0, bestSprint: 0, bestHL: 0, inspected: 0,
+  weak: []
+}, JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'));
+
+function saveStats() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(userStats));
+  updateXpChip();
+}
+function addXp(amt) { userStats.xp += amt; saveStats(); }
+function updateXpChip() {
+  const lvl = Math.floor(userStats.xp / 100) + 1;
+  document.getElementById('xpBadge').textContent = `⚡ ${userStats.xp} XP • LVL ${lvl}`;
+}
+function flagUrl(cca2, size = 320) {
+  return cca2 ? `https://flagcdn.com/w${size}/${String(cca2).toLowerCase()}.png` : '';
+}
+function fmtNum(n) {
+  if (!n) return '—';
+  if (n >= 1e9) return (n/1e9).toFixed(2) + 'B';
+  if (n >= 1e6) return (n/1e6).toFixed(1) + 'M';
+  if (n >= 1e3) return (n/1e3).toFixed(0) + 'K';
+  return String(n);
+}
+
+let COUNTRIES = CORE_COUNTRIES.slice();
+let activeRegion = 'All';
+let activeQMode = 'capitals';
+let activeGame = 'farflung';
+let worldTopo = null;
+let wikiCache = {};
+
+// Hydrate full world list from REST Countries API
+async function hydrateCountries() {
+  const chip = document.getElementById('dataStatusChip');
+  try {
+    const res = await fetch('https://restcountries.com/v3.1/all?fields=name,cca2,cca3,ccn3,capital,region,subregion,population,area,languages,currencies,borders,coatOfArms,latlng');
+    if (!res.ok) return;
+    const raw = await res.json();
+    const coreByCode = new Map(CORE_COUNTRIES.map(c => [c.cca2, c]));
+    const merged = raw.filter(r => r.cca2 && r.name?.common).map(r => {
+      const c = coreByCode.get(r.cca2) || {};
+      return {
+        cca2: r.cca2,
+        cca3: r.cca3 || '',
+        ccn3: r.ccn3 || c.ccn3 || '',
+        name: r.name.common,
+        capital: (r.capital && r.capital[0]) || c.capital || '—',
+        region: r.region || c.region || 'Other',
+        subregion: r.subregion || c.subregion || '',
+        pop: r.population || c.pop || 0,
+        area: r.area || c.area || 0,
+        langs: r.languages ? Object.values(r.languages).slice(0, 3).join(', ') : (c.langs || '—'),
+        curr: r.currencies ? Object.keys(r.currencies).slice(0, 2).join(', ') : (c.curr || '—'),
+        borders: r.borders || c.borders || [],
+        coat: r.coatOfArms?.png || '',
+        latlng: r.latlng || null,
+        decoy: c.decoy || '',
+        note: c.note || ''
+      };
+    }).sort((a, b) => a.name.localeCompare(b.name));
+    if (merged.length > 100) {
+      COUNTRIES = merged;
+      if (chip) chip.textContent = `Live: ${COUNTRIES.length} countries`;
+      renderAtlasGrid();
+      if (worldTopo) drawWorldMap(document.getElementById('worldMapSvg'), false);
+    }
+  } catch (_) {}
+}
+
+// === NAV ===
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchView(btn.dataset.view));
+});
+document.getElementById('brandHome').addEventListener('click', () => switchView('atlas'));
+
+function switchView(v) {
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
+  if (v === 'games') renderGame();
+  if (v === 'vault') renderVault();
+  if (v === 'deep') renderDeepDive();
+}
+
+// === 1. WORLD ATLAS ===
+document.getElementById('regionChips').addEventListener('click', e => {
+  const ch = e.target.closest('[data-region]');
+  if (!ch) return;
+  activeRegion = ch.dataset.region;
+  document.querySelectorAll('#regionChips .chip').forEach(b => b.classList.toggle('active', b === ch));
+  renderAtlasGrid();
+});
+document.getElementById('atlasSearch').addEventListener('input', renderAtlasGrid);
+document.getElementById('toggleMapBtn').addEventListener('click', () => {
+  const box = document.getElementById('atlasMapBox');
+  box.style.display = box.style.display === 'none' ? 'block' : 'none';
+});
+
+function renderAtlasGrid() {
+  const q = (document.getElementById('atlasSearch').value || '').trim().toLowerCase();
+  const list = COUNTRIES.filter(c => {
+    if (activeRegion !== 'All' && c.region !== activeRegion) return false;
+    if (!q) return true;
+    return c.name.toLowerCase().includes(q) || c.capital.toLowerCase().includes(q) || (c.langs || '').toLowerCase().includes(q);
+  }).slice(0, 80);
+
+  const grid = document.getElementById('atlasGrid');
+  grid.innerHTML = list.map(c => `
+    <div class="c-card" data-country="${c.cca2}">
+      <div class="c-flag-wrap">
+        <img src="${flagUrl(c.cca2, 320)}" alt="${c.name} flag" loading="lazy" />
+        <span class="c-region-tag">${c.region}</span>
+      </div>
+      <div class="c-body">
+        <div class="c-name">${c.name}</div>
+        <div class="c-cap">🏛️ ${c.capital}</div>
+        <div class="c-meta"><span>👥 ${fmtNum(c.pop)}</span><span>📐 ${fmtNum(c.area)} km²</span></div>
+      </div>
+    </div>
+  `).join('') || `<div class="muted">No countries match your filter.</div>`;
+
+  grid.querySelectorAll('[data-country]').forEach(el => {
+    el.addEventListener('click', () => {
+      const c = COUNTRIES.find(x => x.cca2 === el.dataset.country);
+      if (c) openCountryModal(c);
+    });
+  });
+}
+
+// === INTERACTIVE WORLD MAP (D3 + TopoJSON) ===
+async function loadWorldMap() {
+  try {
+    const res = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');
+    if (!res.ok) return;
+    worldTopo = await res.json();
+    drawWorldMap(document.getElementById('worldMapSvg'), false);
+  } catch (_) {}
+}
+
+function drawWorldMap(svgEl, isPinGame, onCountryClick) {
+  if (!svgEl || !worldTopo || typeof d3 === 'undefined' || typeof topojson === 'undefined') return;
+  const svg = d3.select(svgEl);
+  svg.selectAll('*').remove();
+
+  const w = 960, h = 460;
+  const features = topojson.feature(worldTopo, worldTopo.objects.countries).features;
+  const projection = d3.geoNaturalEarth1().fitSize([w - 20, h - 20], { type:'FeatureCollection', features });
+  const path = d3.geoPath().projection(projection);
+  const g = svg.append('g').attr('transform', 'translate(10,10)');
+
+  const regionColor = {
+    Europe:'#2d4a7c', Asia:'#5c2d3c', Americas:'#2d5c4c', Africa:'#6b4b24', Oceania:'#2d5866'
+  };
+  const byCcn3 = new Map(COUNTRIES.filter(c => c.ccn3).map(c => [String(c.ccn3).padStart(3,'0'), c]));
+  const tooltip = document.getElementById('mapTooltip');
+
+  g.selectAll('path')
+    .data(features)
+    .join('path')
+    .attr('class', 'country-path')
+    .attr('d', path)
+    .attr('fill', d => {
+      const c = byCcn3.get(String(d.id).padStart(3,'0'));
+      return isPinGame ? '#232a36' : (c && regionColor[c.region] ? regionColor[c.region] : '#232a36');
+    })
+    .on('mousemove', (ev, d) => {
+      if (isPinGame || !tooltip) return;
+      const c = byCcn3.get(String(d.id).padStart(3,'0'));
+      const nm = c ? c.name : (d.properties?.name || 'Country');
+      tooltip.style.display = 'block';
+      tooltip.style.left = Math.min(window.innerWidth - 180, ev.offsetX + 14) + 'px';
+      tooltip.style.top = Math.max(10, ev.offsetY - 12) + 'px';
+      tooltip.innerHTML = c
+        ? `<img src="${flagUrl(c.cca2, 80)}" /><strong>${nm}</strong><br><span style="color:#f5c518">🏛️ ${c.capital}</span> • ${fmtNum(c.pop)}`
+        : `<strong>${nm}</strong>`;
+    })
+    .on('mouseleave', () => { if (tooltip) tooltip.style.display = 'none'; })
+    .on('click', (ev, d) => {
+      const c = byCcn3.get(String(d.id).padStart(3,'0'));
+      if (isPinGame && onCountryClick) { onCountryClick(d, c, ev.currentTarget); return; }
+      if (c) openCountryModal(c);
+    });
+
+  svg.call(d3.zoom().scaleExtent([1, 7]).on('zoom', ev => g.attr('transform', ev.transform)));
+}
+
+// === COUNTRY DETAIL MODAL (Live Wikipedia landmark + Coat of Arms) ===
+async function openCountryModal(c) {
+  userStats.inspected += 1; saveStats();
+  const modal = document.getElementById('countryModal');
+  const inner = document.getElementById('countryModalInner');
+  const borderObjs = (c.borders || []).map(b => COUNTRIES.find(x => x.cca3 === b) || { name: b, cca2: '' });
+
+  inner.innerHTML = `
+    <button class="modal-close" id="closeModalBtn">×</button>
+    <div class="eyebrow">${c.region}${c.subregion ? ' • ' + c.subregion : ''}</div>
+    <h2 class="h1 font-display" style="margin-top:4px;">${c.name}</h2>
+    <div class="modal-media">
+      <img class="modal-img" src="${flagUrl(c.cca2, 640)}" alt="${c.name} flag" />
+      <img class="modal-img" id="modalLandmarkImg" src="${c.coat || flagUrl(c.cca2, 320)}" alt="${c.name} landmark" style="object-fit:${c.coat ? 'contain' : 'cover'};padding:${c.coat ? '12px' : '0'};" />
+    </div>
+    <p id="modalSummary" class="muted">${c.note || 'Fetching live encyclopedia overview...'}</p>
+    <div class="kv-grid">
+      <div class="kv"><div class="k">Capital</div><div class="v" style="color:var(--gold);">${c.capital}</div></div>
+      <div class="kv"><div class="k">Population</div><div class="v">${c.pop ? c.pop.toLocaleString() : '—'}</div></div>
+      <div class="kv"><div class="k">Area</div><div class="v">${c.area ? c.area.toLocaleString() + ' km²' : '—'}</div></div>
+      <div class="kv"><div class="k">Languages</div><div class="v">${c.langs || '—'}</div></div>
+      <div class="kv"><div class="k">Currency</div><div class="v">${c.curr || '—'}</div></div>
+      <div class="kv"><div class="k">ISO Code</div><div class="v">${c.cca2}</div></div>
+    </div>
+    ${c.decoy ? `<div class="feedback-box"><strong>🪤 Decoy Alert:</strong> Don’t confuse <strong>${c.capital}</strong> with <strong>${c.decoy}</strong>! ${c.note}</div>` : ''}
+    ${borderObjs.length ? `<div style="margin-top:12px;"><div class="eyebrow">Land Borders (${borderObjs.length})</div><div class="border-chips">${borderObjs.map(b => `<button class="chip" data-jump="${b.cca2}">${b.name}</button>`).join('')}</div></div>` : `<div style="margin-top:10px;" class="muted">🏝️ Island / no land borders.</div>`}
+  `;
+  modal.classList.add('open');
+  document.getElementById('closeModalBtn').onclick = () => modal.classList.remove('open');
+  inner.querySelectorAll('[data-jump]').forEach(btn => {
+    btn.onclick = () => {
+      const nxt = COUNTRIES.find(x => x.cca2 === btn.dataset.jump);
+      if (nxt) openCountryModal(nxt);
+    };
+  });
+
+  // Fetch Wikipedia thumbnail + summary
+  try {
+    if (!wikiCache[c.name]) {
+      const r = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(c.name)}`);
+      if (r.ok) wikiCache[c.name] = await r.json();
+    }
+    const w = wikiCache[c.name];
+    if (w) {
+      const sumEl = document.getElementById('modalSummary');
+      if (sumEl && w.extract) sumEl.textContent = w.extract;
+      const imgEl = document.getElementById('modalLandmarkImg');
+      if (imgEl && w.thumbnail?.source) {
+        imgEl.src = w.thumbnail.source;
+        imgEl.style.objectFit = 'cover';
+        imgEl.style.padding = '0';
+      }
+    }
+  } catch (_) {}
+}
+document.getElementById('countryModal').addEventListener('click', e => {
+  if (e.target.id === 'countryModal') e.currentTarget.classList.remove('open');
+});
+
+// === 2. QUIZZES ===
+document.getElementById('quizModeGrid').addEventListener('click', e => {
+  const card = e.target.closest('[data-qmode]');
+  if (!card) return;
+  activeQMode = card.dataset.qmode;
+  document.querySelectorAll('#quizModeGrid .mode-card').forEach(b => b.classList.toggle('active', b === card));
+});
+document.getElementById('startQuizBtn').addEventListener('click', startQuizRound);
+
+let quizState = { qs: [], idx: 0, score: 0 };
+function shuffle(a) { return a.slice().sort(() => Math.random() - 0.5); }
+
+function startQuizRound() {
+  const reg = document.getElementById('quizRegionSel').value;
+  let pool = COUNTRIES.filter(c => c.capital && c.capital !== '—' && (reg === 'All' || c.region === reg));
+  if (pool.length < 6) pool = COUNTRIES.filter(c => c.capital !== '—');
+
+  const qs = [];
+  if (activeQMode === 'weak') {
+    if (!userStats.weak.length) {
+      document.getElementById('quizStage').innerHTML = `<div style="text-align:center;padding:24px;"><p class="muted">No missed questions yet — go play a round first! 🎉</p></div>`;
+      return;
+    }
+    shuffle(userStats.weak).slice(0, 5).forEach(w => qs.push(w));
+  } else if (activeQMode === 'india') {
+    shuffle(INDIA_STATES).slice(0, 5).forEach(([st, cap]) => {
+      const opts = shuffle([cap, ...shuffle(INDIA_STATES.filter(x => x[1] !== cap)).slice(0, 3).map(x => x[1])]);
+      qs.push({ mode:'india', prompt:`What is the capital of ${st}?`, ans:cap, opts, note:`${st} → ${cap}.`, flag:'IN' });
+    });
+  } else if (activeQMode === 'decoys') {
+    const traps = CORE_COUNTRIES.filter(c => c.decoy && (reg === 'All' || c.region === reg));
+    shuffle(traps.length >= 4 ? traps : CORE_COUNTRIES.filter(c => c.decoy)).slice(0, 5).forEach(c => {
+      const others = shuffle(CORE_COUNTRIES.filter(x => x.capital !== c.capital && x.capital !== c.decoy)).slice(0, 2).map(x => x.capital);
+      const opts = shuffle([c.capital, c.decoy, ...others]);
+      qs.push({ mode:'decoys', prompt:`Don’t fall for the decoy! Capital of ${c.name}?`, ans:c.capital, opts, note:c.note, flag:c.cca2 });
+    });
+  } else if (activeQMode === 'flags') {
+    shuffle(pool).slice(0, 5).forEach(c => {
+      const others = shuffle(pool.filter(x => x.name !== c.name)).slice(0, 3).map(x => x.name);
+      qs.push({ mode:'flags', prompt:'Which country does this flag belong to?', ans:c.name, opts:shuffle([c.name, ...others]), note:`That’s ${c.name} (Capital: ${c.capital}).`, flag:c.cca2 });
+    });
+  } else {
+    shuffle(pool).slice(0, 5).forEach(c => {
+      const others = shuffle(pool.filter(x => x.capital !== c.capital)).slice(0, 3).map(x => x.capital);
+      qs.push({ mode:'capitals', prompt:`What is the capital of ${c.name}?`, ans:c.capital, opts:shuffle([c.capital, ...others]), note:c.note || `${c.name} → ${c.capital}.`, flag:c.cca2 });
+    });
+  }
+  quizState = { qs, idx: 0, score: 0 };
+  renderQuizQ();
+}
+
+function renderQuizQ() {
+  const stage = document.getElementById('quizStage');
+  if (quizState.idx >= quizState.qs.length) {
+    stage.innerHTML = `
+      <div style="text-align:center;padding:18px 8px;">
+        <div class="eyebrow">Round Complete</div>
+        <h2 class="h1 font-display">${quizState.score} / ${quizState.qs.length}</h2>
+        <p class="muted" style="margin:8px 0 16px;">+${quizState.score * 20} XP earned • Current streak: 🔥 ${userStats.streak}</p>
+        <button class="btn btn-gold" id="playAgainBtn">↻ Play Another Round</button>
+      </div>`;
+    document.getElementById('playAgainBtn').onclick = startQuizRound;
+    return;
+  }
+  const q = quizState.qs[quizState.idx];
+  stage.innerHTML = `
+    <div class="row-between">
+      <div class="eyebrow">Question ${quizState.idx + 1} of ${quizState.qs.length}</div>
+      <div class="eyebrow">Score: ${quizState.score} • 🔥 ${userStats.streak}</div>
+    </div>
+    ${q.flag ? `<img class="quiz-flag" src="${flagUrl(q.flag, 320)}" alt="Flag clue" />` : ''}
+    <h2 style="font-size:20px;font-weight:900;text-align:center;margin-top:8px;">${q.prompt}</h2>
+    <div class="opts-grid">${q.opts.map(o => `<button class="opt-btn" data-opt="${o}">${o}</button>`).join('')}</div>
+    <div id="quizFeedback"></div>
+  `;
+  stage.querySelectorAll('.opt-btn').forEach(btn => {
+    btn.onclick = () => {
+      const pick = btn.dataset.opt;
+      const ok = pick === q.ans;
+      stage.querySelectorAll('.opt-btn').forEach(b => {
+        b.disabled = true;
+        if (b.dataset.opt === q.ans) b.classList.add('correct');
+        else if (b === btn && !ok) b.classList.add('wrong');
+      });
+      userStats.answered += 1;
+      if (ok) {
+        quizState.score += 1;
+        userStats.correct += 1;
+        userStats.streak += 1;
+        userStats.bestStreak = Math.max(userStats.bestStreak, userStats.streak);
+        if (q.mode === 'decoys') userStats.decoyHits += 1;
+        if (q.mode === 'flags') userStats.flagHits += 1;
+        if (q.mode === 'india') userStats.indiaHits += 1;
+        userStats.weak = userStats.weak.filter(w => w.prompt !== q.prompt);
+        addXp(20);
+      } else {
+        userStats.streak = 0;
+        if (!userStats.weak.some(w => w.prompt === q.prompt)) {
+          userStats.weak.unshift(q);
+          userStats.weak = userStats.weak.slice(0, 20);
+        }
+        saveStats();
+      }
+      document.getElementById('quizFeedback').innerHTML = `
+        <div class="feedback-box">
+          <strong>${ok ? '✅ Nailed it!' : '❌ Not quite — Answer: ' + q.ans}</strong><br/>${q.note || ''}
+          <div style="margin-top:10px;"><button class="btn btn-red" id="nextQBtn">${quizState.idx + 1 === quizState.qs.length ? 'See Results' : 'Next Question →'}</button></div>
+        </div>`;
+      document.getElementById('nextQBtn').onclick = () => { quizState.idx += 1; renderQuizQ(); };
+    };
+  });
+}
+
+// === 3. MINI-GAMES ===
+document.querySelectorAll('[data-game]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activeGame = btn.dataset.game;
+    document.querySelectorAll('[data-game]').forEach(b => b.classList.toggle('active', b === btn));
+    renderGame();
+  });
+});
+
+let sprintTimer = null;
+function renderGame() {
+  if (sprintTimer) { clearInterval(sprintTimer); sprintTimer = null; }
+  const stage = document.getElementById('gameStage');
+  if (activeGame === 'hl') runHigherLower(stage);
+  else if (activeGame === 'sprint') runFlagSprint(stage);
+  else runPinGame(stage);
+}
+
+let hlStreak = 0;
+function runHigherLower(stage) {
+  const valid = COUNTRIES.filter(c => c.pop > 100000);
+  const a = valid[Math.floor(Math.random() * valid.length)];
+  let b = valid[Math.floor(Math.random() * valid.length)];
+  while (b.cca2 === a.cca2) b = valid[Math.floor(Math.random() * valid.length)];
+
+  stage.innerHTML = `
+    <div class="row-between">
+      <div><div class="eyebrow">📈 Higher / Lower — Population</div><h2 class="font-display" style="font-size:28px;">Which country has more people?</h2></div>
+      <div class="xp-chip">🔥 Streak: ${hlStreak} • Best: ${userStats.bestHL}</div>
+    </div>
+    <div class="hl-grid">
+      <div class="hl-card" data-pick="a"><img src="${flagUrl(a.cca2, 320)}" /><div class="c-name">${a.name}</div><div class="hl-stat font-display" id="hlValA">?</div></div>
+      <div class="hl-card" data-pick="b"><img src="${flagUrl(b.cca2, 320)}" /><div class="c-name">${b.name}</div><div class="hl-stat font-display" id="hlValB">?</div></div>
+    </div>
+    <div id="hlMsg" style="margin-top:12px;text-align:center;"></div>
+  `;
+  let done = false;
+  stage.querySelectorAll('[data-pick]').forEach(card => {
+    card.onclick = () => {
+      if (done) return; done = true;
+      document.getElementById('hlValA').textContent = fmtNum(a.pop);
+      document.getElementById('hlValB').textContent = fmtNum(b.pop);
+      const win = card.dataset.pick === 'a' ? a.pop >= b.pop : b.pop >= a.pop;
+      if (win) {
+        hlStreak += 1;
+        userStats.bestHL = Math.max(userStats.bestHL, hlStreak);
+        addXp(15);
+      } else { hlStreak = 0; saveStats(); }
+      document.getElementById('hlMsg').innerHTML = `<div class="feedback-box"><strong>${win ? '✅ Correct!' : '❌ Wrong!'}</strong> ${a.name} (${fmtNum(a.pop)}) vs ${b.name} (${fmtNum(b.pop)}) <div style="margin-top:8px;"><button class="btn btn-gold" id="hlNextBtn">Next Pair →</button></div></div>`;
+      document.getElementById('hlNextBtn').onclick = () => runHigherLower(stage);
+    };
+  });
+}
+
+function runFlagSprint(stage) {
+  let time = 60, score = 0;
+  stage.innerHTML = `<div style="text-align:center;padding:24px;"><div class="eyebrow">⚡ 60-Second Blitz</div><h2 class="h1 font-display">Flag Sprint</h2><p class="muted" style="margin:8px 0 14px;">Best score: <strong>${userStats.bestSprint}</strong></p><button class="btn btn-red" id="startSprintBtn">▶ Start 60s Sprint</button></div>`;
+  document.getElementById('startSprintBtn').onclick = () => {
+    const next = () => {
+      const c = COUNTRIES[Math.floor(Math.random() * COUNTRIES.length)];
+      const opts = shuffle([c.name, ...shuffle(COUNTRIES.filter(x => x.name !== c.name)).slice(0, 3).map(x => x.name)]);
+      stage.innerHTML = `
+        <div class="row-between"><div class="eyebrow">⏱️ <span id="spTime">${time}</span>s left</div><div class="xp-chip">Score: ${score}</div></div>
+        <img class="quiz-flag" src="${flagUrl(c.cca2, 320)}" />
+        <div class="opts-grid">${opts.map(o => `<button class="opt-btn" data-sp="${o}">${o}</button>`).join('')}</div>
+      `;
+      stage.querySelectorAll('[data-sp]').forEach(b => {
+        b.onclick = () => {
+          if (b.dataset.sp === c.name) { score += 1; userStats.flagHits += 1; addXp(10); }
+          next();
+        };
+      });
+    };
+    next();
+    sprintTimer = setInterval(() => {
+      time -= 1;
+      const el = document.getElementById('spTime');
+      if (el) el.textContent = time;
+      if (time <= 0) {
+        clearInterval(sprintTimer); sprintTimer = null;
+        userStats.bestSprint = Math.max(userStats.bestSprint, score);
+        saveStats();
+        stage.innerHTML = `<div style="text-align:center;padding:24px;"><div class="eyebrow">Time’s Up!</div><h2 class="h1 font-display">Score: ${score}</h2><button class="btn btn-gold" id="spAgain">↻ Sprint Again</button></div>`;
+        document.getElementById('spAgain').onclick = () => runFlagSprint(stage);
+      }
+    }, 1000);
+  };
+}
+
+function runPinGame(stage) {
+  const targetPool = CORE_COUNTRIES.filter(c => c.ccn3);
+  const target = targetPool[Math.floor(Math.random() * targetPool.length)];
+  stage.innerHTML = `
+    <div class="row-between">
+      <div><div class="eyebrow">📍 Find on the World Map</div><h2 class="font-display" style="font-size:30px;">Click: <span style="color:var(--gold);">${target.name}</span></h2></div>
+      <img src="${flagUrl(target.cca2, 160)}" style="height:40px;border-radius:8px;border:1px solid var(--gold-border);" />
+    </div>
+    <div class="map-box" style="margin-top:10px;"><svg id="pinMapSvg" class="map-svg" viewBox="0 0 960 460"></svg></div>
+    <div id="pinFeedback" style="margin-top:10px;text-align:center;"></div>
+  `;
+  drawWorldMap(document.getElementById('pinMapSvg'), true, (d, c, el) => {
+    const ok = c && c.cca2 === target.cca2;
+    d3.select(el).attr('fill', ok ? '#10b981' : '#e53935');
+    if (ok) addXp(25);
+    document.getElementById('pinFeedback').innerHTML = `<div class="feedback-box"><strong>${ok ? '✅ Bullseye!' : '❌ You clicked ' + (c ? c.name : (d.properties?.name || 'another country'))}</strong> — Target was <strong>${target.name}</strong> (Capital: ${target.capital}). <div style="margin-top:8px;"><button class="btn btn-gold" id="pinNextBtn">Next Target →</button></div></div>`;
+    document.getElementById('pinNextBtn').onclick = () => runPinGame(stage);
+  });
+}
+
+// === 4. DEEP DIVE ===
+function renderDeepDive() {
+  document.getElementById('decoyDeepGrid').innerHTML = CORE_COUNTRIES.filter(c => c.decoy).map(c => `
+    <div class="deep-card">
+      <div class="deep-pair"><img src="${flagUrl(c.cca2, 80)}" /><span class="deep-tag">${c.name}</span></div>
+      <h4>✅ ${c.capital} <span style="color:var(--red);font-size:12px;">(NOT ${c.decoy})</span></h4>
+      <p class="muted">${c.note}</p>
+    </div>
+  `).join('');
+  document.getElementById('straitsGrid').innerHTML = STRAITS.map(s => `
+    <div class="deep-card"><div class="deep-tag">${s.region}</div><h4>⚓ ${s.name}</h4><p class="muted">${s.note}</p></div>
+  `).join('');
+  document.getElementById('physicalGrid').innerHTML = PHYSICAL.map(p => `
+    <div class="deep-card"><div class="deep-tag">${p.kind}</div><h4>${p.name}</h4><p class="muted">${p.note}</p></div>
+  `).join('');
+}
+
+// === 5. VAULT & BADGES ===
+function renderVault() {
+  const acc = userStats.answered ? Math.round((userStats.correct / userStats.answered) * 100) : 0;
+  document.getElementById('vaultStatsRow').innerHTML = `
+    <div class="stat-tile"><div class="stat-val font-display">${userStats.xp}</div><div class="stat-lbl">Total XP</div></div>
+    <div class="stat-tile"><div class="stat-val font-display">${acc}%</div><div class="stat-lbl">Accuracy</div></div>
+    <div class="stat-tile"><div class="stat-val font-display">${userStats.bestStreak}</div><div class="stat-lbl">Best Streak</div></div>
+    <div class="stat-tile"><div class="stat-val font-display">${userStats.bestSprint}</div><div class="stat-lbl">Flag Sprint Best</div></div>
+  `;
+  document.getElementById('badgesGrid').innerHTML = BADGES.map(b => {
+    const on = b.req(userStats);
+    return `<div class="badge-card ${on ? 'unlocked' : ''}"><div style="font-size:24px;">${b.icon}</div><div style="font-weight:900;font-size:13.5px;margin-top:4px;">${b.title}</div><div class="muted" style="font-size:11px;">${b.desc}</div></div>`;
+  }).join('');
+  document.getElementById('weakListBox').innerHTML = userStats.weak.length
+    ? userStats.weak.map(w => `<div style="padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.06);"><strong>${w.prompt}</strong> → <span style="color:var(--gold);">${w.ans}</span></div>`).join('')
+    : 'No missed questions yet — keep crushing it! 🔥';
+}
+document.getElementById('resetStatsBtn').onclick = () => {
+  if (!confirm('Reset all XP, streaks, badges, and weak spots?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+};
+
+// === INIT ===
+updateXpChip();
+renderAtlasGrid();
+renderDeepDive();
+setTimeout(() => { loadWorldMap(); hydrateCountries(); }, 80);
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+// === V2: ALL 10 GEOGRAPHY GAMES ENGINE ===
+const GAME_COORDS = {
+  CH:[46.95,7.45], PT:[38.72,-9.14], CZ:[50.08,14.44], NL:[52.37,4.90], HU:[47.50,19.04],
+  SK:[48.15,17.11], RO:[44.43,26.10], IN:[28.61,77.21], JP:[35.68,139.69], CN:[39.90,116.41],
+  TR:[39.93,32.86], AU:[-35.28,149.13], NZ:[-41.29,174.78], CA:[45.42,-75.70], US:[38.90,-77.04],
+  BR:[-15.79,-47.88], ZA:[-25.75,28.19], NG:[9.08,7.40], EG:[30.04,31.24], GB:[51.51,-0.13],
+  FR:[48.86,2.35], DE:[52.52,13.40], IT:[41.90,12.50], ES:[40.42,-3.70], RU:[55.76,37.62],
+  KR:[37.57,126.98], ID:[-6.21,106.85], TH:[13.76,100.50], VN:[21.03,105.85], AE:[24.45,54.38],
+  SA:[24.71,46.68], AR:[-34.60,-58.38], MX:[19.43,-99.13], KE:[-1.29,36.82], MA:[34.02,-6.84],
+  NO:[59.91,10.75], SE:[59.33,18.07], PL:[52.23,21.01], GR:[37.98,23.73]
+};
+function getLatLng(c) {
+  if (c && c.latlng && c.latlng.length === 2) return c.latlng;
+  return (c && GAME_COORDS[c.cca2]) || [0, 0];
+}
+function haversineKm(a, b) {
+  const R = 6371, d2r = Math.PI / 180;
+  const dLat = (b[0] - a[0]) * d2r, dLon = (b[1] - a[1]) * d2r;
+  const x = Math.sin(dLat/2)**2 + Math.cos(a[0]*d2r)*Math.cos(b[0]*d2r)*Math.sin(dLon/2)**2;
+  return Math.round(R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x)));
+}
+function bearingArrow(from, to) {
+  const dLon = (to[1] - from[1]) * Math.PI / 180;
+  const lat1 = from[0] * Math.PI / 180, lat2 = to[0] * Math.PI / 180;
+  const y = Math.sin(dLon) * Math.cos(lat2);
+  const x = Math.cos(lat1)*Math.sin(lat2) - Math.sin(lat1)*Math.cos(lat2)*Math.cos(dLon);
+  const deg = ((Math.atan2(y, x) * 180 / Math.PI) + 360) % 360;
+  const arrows = ['⬆️','↗️','➡️','↘️','⬇️','↙️','⬅️','↖️'];
+  return arrows[Math.round(deg / 45) % 8];
+}
+function heatColor(km) {
+  if (km === 0) return '#10b981';
+  if (km < 800) return '#dc2626';
+  if (km < 2000) return '#ea580c';
+  if (km < 4500) return '#f59e0b';
+  if (km < 8000) return '#fde047';
+  return '#60a5fa';
+}
+function findCountryByInput(txt) {
+  const q = String(txt || '').trim().toLowerCase();
+  if (!q) return null;
+  return COUNTRIES.find(c => c.name.toLowerCase() === q)
+      || COUNTRIES.find(c => c.name.toLowerCase().startsWith(q))
+      || COUNTRIES.find(c => c.name.toLowerCase().includes(q));
+}
+function getCountryFeature(c) {
+  if (!worldTopo || typeof topojson === 'undefined' || !c || !c.ccn3) return null;
+  const id = String(c.ccn3).padStart(3, '0');
+  const feats = topojson.feature(worldTopo, worldTopo.objects.countries).features;
+  return feats.find(f => String(f.id).padStart(3, '0') === id) || null;
+}
+function datalistHtml() {
+  return `<datalist id="atlasCountryList">${COUNTRIES.map(c => `<option value="${c.name}"></option>`).join('')}</datalist>`;
+}
+
+// Re-wire game picker for all 12 games
+document.querySelectorAll('#gamePicker [data-game]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activeGame = btn.dataset.game;
+    document.querySelectorAll('#gamePicker .g-btn').forEach(b => b.classList.toggle('active', b === btn));
+    renderGame();
+  });
+});
+
+renderGame = function () {
+  if (sprintTimer) { clearInterval(sprintTimer); sprintTimer = null; }
+  const stage = document.getElementById('gameStage');
+  const map = {
+    farflung: runFarFlung,
+    maptap: runMapTap,
+    mixing: runMixingBowl,
+    flagle: runFlagle,
+    pindrop: runPinDropClue,
+    globle: runGloble,
+    globetrotter: runGlobetrotter,
+    worldle: runWorldle,
+    geoguessr: runGeoGuessr,
+    travle: runTravle,
+    hl: runHigherLower,
+    sprint: runFlagSprint
+  };
+  (map[activeGame] || runFarFlung)(stage);
+};
+
+// 1. FarFlung — rarer valid answer = more km (20-100 km)
+const FARFLUNG_CLUES = [
+  { clue:'A landlocked country in Europe', valid:['Switzerland','Czechia','Hungary','Slovakia','Austria','Serbia','Belarus','Luxembourg','Andorra','Liechtenstein','Moldova','North Macedonia','San Marino','Vatican City'], rare:['Liechtenstein','Moldova','San Marino','Andorra','Slovakia'] },
+  { clue:'A country that spans two continents', valid:['Russia','Turkey','Kazakhstan','Egypt','Indonesia','Azerbaijan','Georgia','Armenia','Cyprus'], rare:['Azerbaijan','Georgia','Kazakhstan','Armenia'] },
+  { clue:'A country where Portuguese is an official language', valid:['Portugal','Brazil','Angola','Mozambique','Cape Verde','Guinea-Bissau','East Timor','Equatorial Guinea','Sao Tome and Principe'], rare:['Cape Verde','Guinea-Bissau','East Timor','Mozambique'] },
+  { clue:'A country that shares a land border with India', valid:['Pakistan','China','Nepal','Bhutan','Bangladesh','Myanmar'], rare:['Bhutan','Myanmar','Nepal'] },
+  { clue:'A country whose capital is NOT its largest city', valid:['Switzerland','Netherlands','Turkey','Australia','New Zealand','Canada','United States','Brazil','South Africa','Nigeria','India','China','Morocco','Vietnam','United Arab Emirates'], rare:['Morocco','Vietnam','Nigeria','New Zealand'] }
+];
+function runFarFlung(stage) {
+  let idx = 0, totalKm = 0;
+  const draw = () => {
+    if (idx >= FARFLUNG_CLUES.length) {
+      stage.innerHTML = `<div style="text-align:center;padding:24px;"><div class="eyebrow">Expedition Complete</div><h2 class="h1 font-display">${totalKm} / 500 km</h2><p class="muted" style="margin:8px 0 14px;">Rarer answers carried you farther!</p><button class="btn btn-gold" id="ffAgain">↻ New Expedition</button></div>`;
+      document.getElementById('ffAgain').onclick = () => runFarFlung(stage);
+      return;
+    }
+    const q = FARFLUNG_CLUES[idx];
+    stage.innerHTML = `
+      ${datalistHtml()}
+      <div class="row-between"><div class="eyebrow">🧭 FarFlung • Clue ${idx+1}/5</div><div class="xp-chip">${totalKm} km</div></div>
+      <h2 style="font-size:21px;font-weight:900;text-align:center;margin:12px 0;">${q.clue}</h2>
+      <p class="muted" style="text-align:center;">Obvious answer = 20–40 km. Rare gem = <strong>100 km</strong>!</p>
+      <div class="guess-row">
+        <input id="ffInput" class="input" list="atlasCountryList" placeholder="Type a country..." />
+        <button class="btn btn-red" id="ffSubmit">Drop Pin</button>
+      </div>
+      <div id="ffFb"></div>`;
+    document.getElementById('ffSubmit').onclick = () => {
+      const val = (document.getElementById('ffInput').value || '').trim();
+      const hit = q.valid.find(v => v.toLowerCase() === val.toLowerCase());
+      const km = hit ? (q.rare.some(r => r.toLowerCase() === hit.toLowerCase()) ? 100 : 40) : 0;
+      totalKm += km;
+      if (km) addXp(km >= 100 ? 30 : 15);
+      document.getElementById('ffFb').innerHTML = `<div class="feedback-box"><strong>${hit ? (km===100 ? '🔥 EDGE OF THE MAP! +100 km' : '✅ Valid! +40 km') : '❌ Not a match (+0 km)'}</strong><br/>Rare gems: <em>${q.rare.join(', ')}</em><div style="margin-top:8px;"><button class="btn btn-gold" id="ffNext">${idx+1===5?'See Score':'Next Clue →'}</button></div></div>`;
+      document.getElementById('ffNext').onclick = () => { idx += 1; draw(); };
+    };
+  };
+  draw();
+}
+
+// 2. MapTap — click named country/capital on world map, scored by km
+function runMapTap(stage) {
+  const pool = CORE_COUNTRIES.filter(c => c.ccn3);
+  const target = pool[Math.floor(Math.random() * pool.length)];
+  stage.innerHTML = `
+    <div class="row-between">
+      <div><div class="eyebrow">🎯 MapTap • Exact Distance Scoring</div><h2 class="font-display" style="font-size:30px;">Tap: <span style="color:var(--gold);">${target.name}</span> (${target.capital})</h2></div>
+      <img src="${flagUrl(target.cca2,160)}" style="height:38px;border-radius:8px;border:1px solid var(--gold-border);" />
+    </div>
+    <div class="map-box" style="margin-top:10px;"><svg id="mtMapSvg" class="map-svg" viewBox="0 0 960 460"></svg></div>
+    <div id="mtFb" style="margin-top:10px;"></div>`;
+  drawWorldMap(document.getElementById('mtMapSvg'), true, (d, c, el) => {
+    const ok = c && c.cca2 === target.cca2;
+    const km = ok ? 0 : (c ? haversineKm(getLatLng(c), getLatLng(target)) : 3500);
+    const pts = Math.max(0, 1000 - Math.round(km / 8));
+    d3.select(el).attr('fill', heatColor(km));
+    addXp(Math.round(pts / 40));
+    document.getElementById('mtFb').innerHTML = `<div class="feedback-box"><strong>${ok ? '🎯 PERFECT TAP! 0 km' : '📍 ' + km.toLocaleString() + ' km away!'}</strong> — You tapped <strong>${c ? c.name : 'another country'}</strong>. Score: <strong>${pts} / 1000</strong>. <button class="btn btn-gold" id="mtNext" style="margin-left:8px;">Next →</button></div>`;
+    document.getElementById('mtNext').onclick = () => runMapTap(stage);
+  });
+}
+
+// 3. Mixing Bowl — 2 countries sliced top/bottom into 1 hybrid SVG
+function runMixingBowl(stage) {
+  const pool = CORE_COUNTRIES.filter(c => getCountryFeature(c));
+  if (pool.length < 4) {
+    stage.innerHTML = `<p class="muted" style="text-align:center;padding:24px;">World map outlines are still loading — click again in a second!</p>`;
+    return;
+  }
+  const picks = shuffle(pool);
+  const topC = picks[0], botC = picks[1];
+  const wrongPairs = [
+    [picks[2], picks[3]], [topC, picks[4]], [picks[5], botC]
+  ];
+  const opts = shuffle([
+    { label:`${topC.name} / ${botC.name}`, ok:true },
+    ...wrongPairs.map(([a, b]) => ({ label:`${a.name} / ${b.name}`, ok:false }))
+  ]);
+
+  stage.innerHTML = `
+    <div style="text-align:center;">
+      <div class="eyebrow">🥣 Mixing Bowl • Hybrid Country Outline</div>
+      <h2 class="font-display" style="font-size:28px;">Which two countries got mixed?</h2>
+      <p class="muted">Top half = Country A • Bottom half = Country B</p>
+      <svg id="mixSvg" class="sil-svg" viewBox="0 0 240 220"></svg>
+      <div class="opts-grid">${opts.map((o,i)=>`<button class="opt-btn" data-mix="${i}">${o.label}</button>`).join('')}</div>
+      <div id="mixFb"></div>
+    </div>`;
+
+  const svg = d3.select('#mixSvg');
+  const fTop = getCountryFeature(topC), fBot = getCountryFeature(botC);
+  const defs = svg.append('defs');
+  defs.append('clipPath').attr('id','clipTopMix').append('rect').attr('x',0).attr('y',0).attr('width',240).attr('height',110);
+  defs.append('clipPath').attr('id','clipBotMix').append('rect').attr('x',0).attr('y',110).attr('width',240).attr('height',110);
+  const pTop = d3.geoPath().projection(d3.geoNaturalEarth1().fitExtent([[24,18],[216,120]], fTop));
+  const pBot = d3.geoPath().projection(d3.geoNaturalEarth1().fitExtent([[24,100],[216,202]], fBot));
+  svg.append('path').datum(fTop).attr('d',pTop).attr('clip-path','url(#clipTopMix)').attr('fill','#f5c518').attr('stroke','#fff').attr('stroke-width',0.8);
+  svg.append('path').datum(fBot).attr('d',pBot).attr('clip-path','url(#clipBotMix)').attr('fill','#e53935').attr('stroke','#fff').attr('stroke-width',0.8);
+  svg.append('line').attr('x1',0).attr('x2',240).attr('y1',110).attr('y2',110).attr('stroke','rgba(255,255,255,0.35)').attr('stroke-dasharray','4 4');
+
+  stage.querySelectorAll('[data-mix]').forEach(btn => {
+    btn.onclick = () => {
+      const pick = opts[Number(btn.dataset.mix)];
+      stage.querySelectorAll('[data-mix]').forEach((b,i) => {
+        b.disabled = true;
+        if (opts[i].ok) b.classList.add('correct');
+        else if (b === btn && !pick.ok) b.classList.add('wrong');
+      });
+      if (pick.ok) addXp(30);
+      document.getElementById('mixFb').innerHTML = `<div class="feedback-box"><strong>${pick.ok ? '✅ Nailed the blend!' : '❌ Answer: ' + topC.name + ' / ' + botC.name}</strong> <button class="btn btn-gold" id="mixNext" style="margin-left:8px;">Next Blend →</button></div>`;
+      document.getElementById('mixNext').onclick = () => runMixingBowl(stage);
+    };
+  });
+}
+
+// 4. Flagle — 6-tile reveal
+function runFlagle(stage) {
+  const target = COUNTRIES[Math.floor(Math.random() * COUNTRIES.length)];
+  const order = shuffle([0,1,2,3,4,5]);
+  let revealed = 1, done = false;
+  const draw = (msg='') => {
+    stage.innerHTML = `
+      ${datalistHtml()}
+      <div style="text-align:center;">
+        <div class="eyebrow">🧩 Flagle • ${revealed}/6 tiles revealed</div>
+        <h2 class="font-display" style="font-size:28px;">Guess the Flag</h2>
+        <div class="flagle-wrap">
+          <img src="${flagUrl(target.cca2, 320)}" alt="Mystery flag" />
+          <div class="flagle-tiles">${[0,1,2,3,4,5].map(i => `<div class="flagle-tile ${order.slice(0,revealed).includes(i)?'open':''}">${i+1}</div>`).join('')}</div>
+        </div>
+        ${done ? '' : `<div class="guess-row"><input id="flIn" class="input" list="atlasCountryList" placeholder="Type country name..." /><button class="btn btn-red" id="flGo">Guess</button></div>`}
+        <div id="flMsg" style="margin-top:10px;">${msg}</div>
+      </div>`;
+    if (!done) {
+      document.getElementById('flGo').onclick = () => {
+        const g = findCountryByInput(document.getElementById('flIn').value);
+        if (!g) return;
+        if (g.cca2 === target.cca2) {
+          revealed = 6; done = true; userStats.flagHits += 1; addXp(30);
+          draw(`<div class="feedback-box"><strong>✅ YES! It’s ${target.name}</strong> (Capital: ${target.capital}) <button class="btn btn-gold" id="flNew" style="margin-left:8px;">Next Flag →</button></div>`);
+          document.getElementById('flNew').onclick = () => runFlagle(stage);
+        } else {
+          revealed = Math.min(6, revealed + 1);
+          if (revealed >= 6) {
+            done = true;
+            draw(`<div class="feedback-box"><strong>❌ Out of tiles — it was ${target.name}</strong> <button class="btn btn-gold" id="flNew" style="margin-left:8px;">Next Flag →</button></div>`);
+            document.getElementById('flNew').onclick = () => runFlagle(stage);
+          } else {
+            draw(`<div class="muted">❌ Not <strong>${g.name}</strong> (${g.region}) — tile unlocked!</div>`);
+          }
+        }
+      };
+    }
+  };
+  draw();
+}
+
+// 5. Pin Drop — clue → pin on world map
+function runPinDropClue(stage) {
+  const pool = CORE_COUNTRIES.filter(c => c.ccn3 && c.note);
+  const target = pool[Math.floor(Math.random() * pool.length)];
+  stage.innerHTML = `
+    <div class="eyebrow">📍 Pin Drop • Clue Hunt</div>
+    <h2 style="font-size:19px;font-weight:900;margin:6px 0;">“${target.note}”</h2>
+    <div class="map-box" style="margin-top:10px;"><svg id="pdMapSvg" class="map-svg" viewBox="0 0 960 460"></svg></div>
+    <div id="pdFb" style="margin-top:10px;"></div>`;
+  drawWorldMap(document.getElementById('pdMapSvg'), true, (d, c, el) => {
+    const ok = c && c.cca2 === target.cca2;
+    const km = ok ? 0 : (c ? haversineKm(getLatLng(c), getLatLng(target)) : 3500);
+    d3.select(el).attr('fill', heatColor(km));
+    if (ok) addXp(30);
+    document.getElementById('pdFb').innerHTML = `<div class="feedback-box"><strong>${ok ? '✅ Bullseye! 0 km' : '📍 ' + km.toLocaleString() + ' km off'}</strong> — Answer: <strong>${target.name}</strong> (${target.capital}). <button class="btn btn-gold" id="pdNext" style="margin-left:8px;">Next Clue →</button></div>`;
+    document.getElementById('pdNext').onclick = () => runPinDropClue(stage);
+  });
+}
+
+// 6. Globle — guess countries, heat-color on world map
+function runGloble(stage) {
+  const pool = CORE_COUNTRIES.filter(c => c.ccn3);
+  const target = pool[Math.floor(Math.random() * pool.length)];
+  const guesses = [];
+  stage.innerHTML = `
+    ${datalistHtml()}
+    <div class="row-between">
+      <div><div class="eyebrow">🔥 Globle • Heat-Map Mystery Country</div><h2 class="font-display" style="font-size:28px;">Hotter Red = Closer!</h2></div>
+      <div class="muted">🔵 Far → 🟡 Warm → 🟠 Hot → 🔴 Very Close → 🟢 Match</div>
+    </div>
+    <div class="guess-row"><input id="glIn" class="input" list="atlasCountryList" placeholder="Guess a country..." /><button class="btn btn-red" id="glGo">Guess</button></div>
+    <div class="map-box" style="margin-top:10px;"><svg id="glMapSvg" class="map-svg" viewBox="0 0 960 460"></svg></div>
+    <div id="glLog" class="guess-log"></div>`;
+  drawWorldMap(document.getElementById('glMapSvg'), true, () => {});
+  const byId = new Map(COUNTRIES.filter(c => c.ccn3).map(c => [String(c.ccn3).padStart(3,'0'), c]));
+  document.getElementById('glGo').onclick = () => {
+    const g = findCountryByInput(document.getElementById('glIn').value);
+    if (!g) return;
+    document.getElementById('glIn').value = '';
+    const km = g.cca2 === target.cca2 ? 0 : haversineKm(getLatLng(g), getLatLng(target));
+    const col = heatColor(km);
+    guesses.unshift({ g, km, col });
+    d3.select('#glMapSvg').selectAll('path').filter(d => String(d.id).padStart(3,'0') === String(g.ccn3).padStart(3,'0')).attr('fill', col);
+    if (km === 0) addXp(40);
+    document.getElementById('glLog').innerHTML = guesses.map(x => `<div class="guess-item"><span><span class="heat-dot" style="background:${x.col}"></span>${x.g.name}</span><span>${x.km === 0 ? '🎉 FOUND IT!' : x.km.toLocaleString() + ' km away'}</span></div>`).join('') + (km === 0 ? `<button class="btn btn-gold" id="glNew" style="margin-top:8px;">Play Again →</button>` : '');
+    const nb = document.getElementById('glNew');
+    if (nb) nb.onclick = () => runGloble(stage);
+  };
+}
+
+// 7. Globetrotter — progressive 4-clue mystery destination
+function runGlobetrotter(stage) {
+  const target = CORE_COUNTRIES[Math.floor(Math.random() * CORE_COUNTRIES.length)];
+  const clues = [
+    `Continent: ${target.region} (${target.subregion})`,
+    `Languages spoken: ${target.langs} • Currency: ${target.curr}`,
+    `Population: ~${fmtNum(target.pop)} • Area: ${fmtNum(target.area)} km²`,
+    `Capital starts with “${target.capital[0]}” — ${target.note}`
+  ];
+  let step = 1, done = false;
+  const draw = (msg='') => {
+    stage.innerHTML = `
+      ${datalistHtml()}
+      <div class="eyebrow">✈️ Globetrotter • Clue ${step}/4</div>
+      <h2 class="font-display" style="font-size:28px;">Guess the Mystery Destination</h2>
+      <div style="display:flex;flex-direction:column;gap:6px;margin:12px 0;">
+        ${clues.slice(0, step).map((cl, i) => `<div class="guess-item"><span>Clue ${i+1}: ${cl}</span></div>`).join('')}
+      </div>
+      ${done ? '' : `<div class="guess-row"><input id="gtIn" class="input" list="atlasCountryList" placeholder="Where in the world?" /><button class="btn btn-red" id="gtGo">Check</button></div>`}
+      <div id="gtMsg">${msg}</div>`;
+    if (!done) {
+      document.getElementById('gtGo').onclick = () => {
+        const g = findCountryByInput(document.getElementById('gtIn').value);
+        if (!g) return;
+        if (g.cca2 === target.cca2) {
+          done = true; addXp(Math.max(15, 50 - step * 8));
+          draw(`<div class="feedback-box"><strong>✅ Landed in ${target.name} (${target.capital})!</strong> <button class="btn btn-gold" id="gtNew" style="margin-left:8px;">Next Flight →</button></div>`);
+          document.getElementById('gtNew').onclick = () => runGlobetrotter(stage);
+        } else if (step >= 4) {
+          done = true;
+          draw(`<div class="feedback-box"><strong>❌ Out of clues — it was ${target.name}!</strong> <button class="btn btn-gold" id="gtNew" style="margin-left:8px;">Next Flight →</button></div>`);
+          document.getElementById('gtNew').onclick = () => runGlobetrotter(stage);
+        } else {
+          step += 1;
+          draw(`<div class="muted" style="margin-top:8px;">❌ Not ${g.name} — next clue unlocked!</div>`);
+        }
+      };
+    }
+  };
+  draw();
+}
+
+// 8. Worldle — exact country silhouette + km + compass arrow
+function runWorldle(stage) {
+  const pool = CORE_COUNTRIES.filter(c => getCountryFeature(c));
+  if (!pool.length) {
+    stage.innerHTML = `<p class="muted" style="text-align:center;padding:24px;">Loading map outlines — try again in a second!</p>`;
+    return;
+  }
+  const target = pool[Math.floor(Math.random() * pool.length)];
+  const guesses = [];
+  let done = false;
+  stage.innerHTML = `
+    ${datalistHtml()}
+    <div style="text-align:center;">
+      <div class="eyebrow">🗺️ Worldle • Guess from Silhouette</div>
+      <svg id="wlSvg" class="sil-svg" viewBox="0 0 240 220"></svg>
+      <div class="guess-row"><input id="wlIn" class="input" list="atlasCountryList" placeholder="Type country name..." /><button class="btn btn-red" id="wlGo">Guess</button></div>
+      <div id="wlLog" class="guess-log"></div>
+    </div>`;
+  const feat = getCountryFeature(target);
+  d3.select('#wlSvg').append('path').datum(feat)
+    .attr('d', d3.geoPath().projection(d3.geoNaturalEarth1().fitExtent([[22,22],[218,198]], feat)))
+    .attr('fill', '#f5c518').attr('stroke', '#fff').attr('stroke-width', 1);
+
+  document.getElementById('wlGo').onclick = () => {
+    if (done) return;
+    const g = findCountryByInput(document.getElementById('wlIn').value);
+    if (!g) return;
+    document.getElementById('wlIn').value = '';
+    const km = g.cca2 === target.cca2 ? 0 : haversineKm(getLatLng(g), getLatLng(target));
+    const arrow = km === 0 ? '🎉' : bearingArrow(getLatLng(g), getLatLng(target));
+    guesses.unshift({ name: g.name, km, arrow });
+    if (km === 0) { done = true; addXp(35); }
+    else if (guesses.length >= 6) done = true;
+    document.getElementById('wlLog').innerHTML = guesses.map(x => `<div class="guess-item"><span>${x.name}</span><span>${x.km === 0 ? '🎉 EXACT MATCH!' : x.km.toLocaleString() + ' km ' + x.arrow}</span></div>`).join('')
+      + (done ? `<div class="feedback-box"><strong>Answer: ${target.name}</strong> (${target.capital}) <button class="btn btn-gold" id="wlNew" style="margin-left:8px;">Next Outline →</button></div>` : '');
+    const nb = document.getElementById('wlNew');
+    if (nb) nb.onclick = () => runWorldle(stage);
+  };
+}
+
+// 9. GeoGuessr (Landmark Photo Edition — Wikipedia thumbnail + world map pin!)
+async function runGeoGuessr(stage) {
+  const pool = CORE_COUNTRIES.filter(c => c.ccn3);
+  const target = pool[Math.floor(Math.random() * pool.length)];
+  stage.innerHTML = `
+    <div class="eyebrow">📸 GeoGuessr • Landmark Photo Mode</div>
+    <h2 class="font-display" style="font-size:28px;">Where in the world is this?</h2>
+    <img id="geoImg" class="geo-photo" alt="Loading mystery landmark photo..." />
+    <div class="map-box" style="margin-top:10px;"><svg id="ggMapSvg" class="map-svg" viewBox="0 0 960 460"></svg></div>
+    <div id="ggFb" style="margin-top:10px;"></div>`;
+  drawWorldMap(document.getElementById('ggMapSvg'), true, (d, c, el) => {
+    const ok = c && c.cca2 === target.cca2;
+    const km = ok ? 0 : (c ? haversineKm(getLatLng(c), getLatLng(target)) : 3500);
+    d3.select(el).attr('fill', heatColor(km));
+    addXp(ok ? 40 : 10);
+    document.getElementById('ggFb').innerHTML = `<div class="feedback-box"><strong>${ok ? '✅ SPOT ON!' : '📍 ' + km.toLocaleString() + ' km away!'}</strong> — That was <strong>${target.capital}, ${target.name}</strong>. <button class="btn btn-gold" id="ggNext" style="margin-left:8px;">Next Photo →</button></div>`;
+    document.getElementById('ggNext').onclick = () => runGeoGuessr(stage);
+  });
+  try {
+    const r = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(target.capital)}`);
+    const d = r.ok ? await r.json() : null;
+    const im = document.getElementById('geoImg');
+    if (im) im.src = d?.thumbnail?.source || flagUrl(target.cca2, 640);
+  } catch (_) {
+    const im = document.getElementById('geoImg');
+    if (im) im.src = flagUrl(target.cca2, 640);
+  }
+}
+
+// 10. Travle — connect Country A -> Country B across land borders
+const TRAVLE_ROUTES = [
+  { start:'France', end:'Greece', path:['France','Italy','Slovenia','Croatia','Serbia','Bulgaria','Greece'], hint:'Go east across Southern Europe / Balkans!' },
+  { start:'Portugal', end:'Germany', path:['Portugal','Spain','France','Germany'], hint:'Classic Western Europe hop!' },
+  { start:'India', end:'Iran', path:['India','Pakistan','Iran'], hint:'West across South Asia!' },
+  { start:'Brazil', end:'Colombia', path:['Brazil','Colombia'], hint:'They share a direct border!' },
+  { start:'Poland', end:'Romania', path:['Poland','Ukraine','Romania'], hint:'South-east across Central/Eastern Europe!' }
+];
+function runTravle(stage) {
+  const r = TRAVLE_ROUTES[Math.floor(Math.random() * TRAVLE_ROUTES.length)];
+  const visited = [r.start];
+  const draw = (msg='') => {
+    const won = visited[visited.length - 1].toLowerCase() === r.end.toLowerCase();
+    stage.innerHTML = `
+      ${datalistHtml()}
+      <div class="row-between">
+        <div><div class="eyebrow">🚂 Travle • Border Route Challenge</div><h2 class="font-display" style="font-size:28px;">${r.start} → ${r.end}</h2></div>
+        <div class="xp-chip">Hops: ${visited.length - 1}</div>
+      </div>
+      <p class="muted" style="margin:6px 0;">Hint: ${r.hint}</p>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;">
+        ${visited.map(v => `<span class="hop-pill">${v}</span>`).join(' → ')} → <span class="hop-pill" style="border-color:var(--red);color:#fca5a5;">${r.end}</span>
+      </div>
+      ${won ? `<div class="feedback-box"><strong>🎉 Connected ${r.start} to ${r.end}!</strong> <button class="btn btn-gold" id="tvNew" style="margin-left:8px;">Next Route →</button></div>`
+            : `<div class="guess-row"><input id="tvIn" class="input" list="atlasCountryList" placeholder="Enter next bordering country..." /><button class="btn btn-red" id="tvGo">Add Hop</button></div>`}
+      <div id="tvMsg" style="margin-top:8px;">${msg}</div>`;
+    if (won) {
+      document.getElementById('tvNew').onclick = () => runTravle(stage);
+      return;
+    }
+    document.getElementById('tvGo').onclick = () => {
+      const g = findCountryByInput(document.getElementById('tvIn').value);
+      if (!g) return;
+      if (g.name.toLowerCase() === r.end.toLowerCase()) {
+        visited.push(r.end); addXp(35); draw('');
+      } else if (visited.some(v => v.toLowerCase() === g.name.toLowerCase())) {
+        draw(`<span class="muted">Already visited ${g.name}!</span>`);
+      } else {
+        visited.push(g.name);
+        draw(`<span class="muted">Added <strong>${g.name}</strong> — keep going toward <strong>${r.end}</strong>!</span>`);
+      }
+    };
+  };
+  draw();
+}
+
+</script>
+</body>
+</html>
