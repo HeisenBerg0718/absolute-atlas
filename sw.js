@@ -1,4 +1,4 @@
-const CACHE_NAME = 'absolute-atlas-v4';
+const CACHE_NAME = 'absolute-atlas-v5';
 const CORE = ['./index.html', './manifest.json'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
