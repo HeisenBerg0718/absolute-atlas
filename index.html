@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Absolute Atlas — Geography Vault v8</title>
+<title>Absolute Atlas — Geography Vault v9</title>
 <meta name="theme-color" content="#070709" />
 <link rel="manifest" href="./manifest.json" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -399,7 +399,7 @@
         <div class="brand-badge">🌍</div>
         <div>
           <div class="brand-title font-display">ABSOLUTE <span>ATLAS</span></div>
-          <div class="brand-sub">GEOGRAPHY VAULT • V8</div>
+          <div class="brand-sub">GEOGRAPHY VAULT • V9</div>
         </div>
       </div>
       <nav class="nav-pills">
@@ -902,6 +902,10 @@ document.getElementById('quizModeGrid').addEventListener('click', e => {
   if (!card) return;
   activeQMode = card.dataset.qmode;
   document.querySelectorAll('#quizModeGrid .mode-card').forEach(b => b.classList.toggle('active', b === card));
+  startQuizRound();
+});
+document.getElementById('quizRegionSel').addEventListener('change', () => {
+  startQuizRound();
 });
 document.getElementById('startQuizBtn').addEventListener('click', startQuizRound);
 
@@ -2201,10 +2205,11 @@ function runTop5Clubs(stage) {
       });
 
     pinG.append('circle')
-      .attr('r', d => (t5Last && t5Last.id === d.id) ? 7.5 : 4.6)
+      .attr('r', d => (t5Last && t5Last.id === d.id) ? 5.2 : 3.2)
       .attr('fill', d => foundSet.has(d.id) ? (t5Last && t5Last.id === d.id ? '#ef4444' : '#d4af37') : '#334155')
       .attr('stroke', d => foundSet.has(d.id) ? '#ffffff' : '#f87171')
-      .attr('stroke-width', d => (t5Last && t5Last.id === d.id) ? 2.2 : 1.2);
+      .attr('stroke-width', d => (t5Last && t5Last.id === d.id) ? 1.8 : 0.9);
+    pinG.append('title').text(d => `${d.name} — ${d.stadium} (${d.city}, ${t5LeagueLabel(d.league)})`);
 
     if (t5Last && pool.some(c => c.id === t5Last.id)) {
       const lastPt = proj([t5Last.lon, t5Last.lat]);
