@@ -273,6 +273,19 @@
   .hop-pill { display: inline-flex; align-items: center; gap: 5px; background: #1a1a22; border: 1px solid var(--gold-border); border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 800; color: var(--gold); }
 
 
+/* Physical Geo & Countries Map Quiz */
+.wgg-map-box { background:#0c1118; border:1px solid rgba(255,255,255,0.12); border-radius:16px; overflow:hidden; margin:10px auto 14px; max-width:980px; }
+.wgg-map-box svg { width:100%; height:auto; display:block; }
+.wgg-pin { cursor:pointer; transition:transform .14s ease, opacity .14s ease; }
+.wgg-pin:hover { filter:brightness(1.3); }
+.wgg-country { stroke:rgba(255,255,255,0.18); stroke-width:0.55; cursor:pointer; transition:fill .12s ease; }
+.wgg-country:hover { fill:#3a5f8a !important; }
+.wgg-country.found { fill:#10b981 !important; stroke:#a7f3d0; }
+.wgg-country.hint { fill:#f59e0b !important; stroke:#fef08a; }
+.wgg-country.wrong { fill:#ef4444 !important; }
+.wgg-mode-row { display:flex; gap:6px; justify-content:center; margin-bottom:8px; flex-wrap:wrap; }
+.wgg-prompt { text-align:center; font-size:20px; font-weight:800; color:#fff; margin:6px 0 8px; }
+.wgg-prompt span { color:var(--gold,#f5c451); }
 /* Guess the Flag (v4) */
 .gtf-regions { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:12px 0 18px; }
 .gtf-chip {
@@ -494,6 +507,12 @@
         <div class="game-picker" id="gamePicker">
           <button class="g-btn" data-game="top5clubs"><span>⚽ The 168 (92 + Top 4)</span><small>English 92 + Euro Top 4</small></button>
           <button class="g-btn" data-game="guessflag"><span>🏳️ Guess the Flag</span><small>World or by continent</small></button>
+          <button class="g-btn" data-game="flagcapital"><span>🏛️ Flag → Capital</span><small>World &amp; continents MCQ</small></button>
+          <button class="g-btn" data-game="physgeo"><span>🌊 Physical Geo Map</span><small>Rivers, mountains, seas &amp; straits</small></button>
+          <button class="g-btn" data-game="countrymap"><span>🗺️ Countries Map Quiz</span><small>Click countries by continent</small></button>
+          <button class="g-btn" data-game="capitalmap"><span>📍 Capitals Map Quiz</span><small>Click country by capital</small></button>
+          <button class="g-btn" data-game="indiamap"><span>🇮🇳 India States &amp; UTs</span><small>28 States + 8 UTs map</small></button>
+          <button class="g-btn" data-game="worldfeatures"><span>🌐 Oceans &amp; Islands</span><small>Continents, oceans &amp; islands</small></button>
           <button class="g-btn active" data-game="farflung"><span>1. 🧭 FarFlung</span><small>Rarer pick = more km</small></button>
           <button class="g-btn" data-game="maptap"><span>2. 🎯 MapTap</span><small>Tap city/country on map</small></button>
           <button class="g-btn" data-game="mixing"><span>3. 🥣 Mixing Bowl</span><small>2-country hybrid map</small></button>
@@ -687,11 +706,18 @@ let wikiCache = {};
 async function hydrateCountries() {
   const chip = document.getElementById('dataStatusChip');
   try {
-    const res = await fetch('https://restcountries.com/v3.1/all?fields=name,cca2,cca3,ccn3,capital,region,subregion,population,area,languages,currencies,borders,coatOfArms,latlng');
-    if (!res.ok) return;
-    const raw = await res.json();
+    // REST Countries v3.1 caps ?fields= at 10 fields per request, so split into two parallel fetches
+    const [resA, resB] = await Promise.all([
+      fetch('https://restcountries.com/v3.1/all?fields=name,cca2,cca3,ccn3,capital,region,subregion,population,area'),
+      fetch('https://restcountries.com/v3.1/all?fields=cca2,languages,currencies,borders,coatOfArms,latlng')
+    ]);
+    if (!resA.ok) return;
+    const rawA = await resA.json();
+    const rawB = resB.ok ? await resB.json() : [];
+    const extraByCode = new Map((Array.isArray(rawB) ? rawB : []).filter(r => r.cca2).map(r => [r.cca2, r]));
     const coreByCode = new Map(CORE_COUNTRIES.map(c => [c.cca2, c]));
-    const merged = raw.filter(r => r.cca2 && r.name?.common).map(r => {
+    const merged = rawA.filter(r => r.cca2 && r.name?.common).map(r => {
+      const x = extraByCode.get(r.cca2) || {};
       const c = coreByCode.get(r.cca2) || {};
       return {
         cca2: r.cca2,
@@ -703,11 +729,11 @@ async function hydrateCountries() {
         subregion: r.subregion || c.subregion || '',
         pop: r.population || c.pop || 0,
         area: r.area || c.area || 0,
-        langs: r.languages ? Object.values(r.languages).slice(0, 3).join(', ') : (c.langs || '—'),
-        curr: r.currencies ? Object.keys(r.currencies).slice(0, 2).join(', ') : (c.curr || '—'),
-        borders: r.borders || c.borders || [],
-        coat: r.coatOfArms?.png || '',
-        latlng: r.latlng || null,
+        langs: x.languages ? Object.values(x.languages).slice(0, 3).join(', ') : (c.langs || '—'),
+        curr: x.currencies ? Object.keys(x.currencies).slice(0, 2).join(', ') : (c.curr || '—'),
+        borders: x.borders || c.borders || [],
+        coat: x.coatOfArms?.png || '',
+        latlng: x.latlng || null,
         decoy: c.decoy || '',
         note: c.note || ''
       };
@@ -717,6 +743,7 @@ async function hydrateCountries() {
       if (chip) chip.textContent = `Live: ${COUNTRIES.length} countries`;
       renderAtlasGrid();
       if (worldTopo) drawWorldMap(document.getElementById('worldMapSvg'), false);
+      if (document.getElementById('view-games')?.classList.contains('active')) renderGame();
     }
   } catch (_) {}
 }
@@ -1241,6 +1268,12 @@ renderGame = function () {
   const map = {
     top5clubs: runTop5Clubs,
     guessflag: runGuessTheFlag,
+    flagcapital: runFlagCapital,
+    physgeo: runPhysicalGeo,
+    countrymap: runCountriesMapQuiz,
+    capitalmap: runCapitalsMapQuiz,
+    indiamap: runIndiaStatesQuiz,
+    worldfeatures: runWorldFeaturesQuiz,
     farflung: runFarFlung,
     maptap: runMapTap,
     mixing: runMixingBowl,
@@ -1848,6 +1881,925 @@ function runGuessTheFlag(stage) {
 }
 
 
+
+// === FLAG -> CAPITAL MCQ (World & All Continents) ===
+let fcRegion = 'World';
+let fcScore = 0;
+let fcTotal = 0;
+let fcStreak = 0;
+let fcBest = parseInt(localStorage.getItem('aa_fc_best') || '0', 10) || 0;
+let fcRecent = [];
+
+// === PHYSICAL GEOGRAPHY MAP QUIZ (Rivers, Mountains, Seas & Straits) ===
+const PHYS_GEO_DATA = [
+  // Rivers (16)
+  { id:'r_nile', cat:'Rivers', name:'Nile River', lat:24.0, lon:32.9, fact:'Flows north through 11 African countries into the Mediterranean Sea.' },
+  { id:'r_amazon', cat:'Rivers', name:'Amazon River', lat:-3.1, lon:-60.0, fact:'Largest river by discharge volume, flowing across South America.' },
+  { id:'r_yangtze', cat:'Rivers', name:'Yangtze River', lat:30.6, lon:114.3, fact:'Longest river in Asia and third-longest in the world (China).' },
+  { id:'r_ganges', cat:'Rivers', name:'Ganges River', lat:25.3, lon:83.0, fact:'Major sacred river flowing across northern India into the Bay of Bengal.' },
+  { id:'r_mississippi', cat:'Rivers', name:'Mississippi River', lat:35.1, lon:-90.0, fact:'Major North American river draining into the Gulf of Mexico.' },
+  { id:'r_danube', cat:'Rivers', name:'Danube River', lat:45.8, lon:21.2, fact:'Flows through 10 European countries to the Black Sea.' },
+  { id:'r_volga', cat:'Rivers', name:'Volga River', lat:51.5, lon:46.0, fact:'Europe’s longest river, emptying into the Caspian Sea.' },
+  { id:'r_mekong', cat:'Rivers', name:'Mekong River', lat:15.1, lon:105.8, fact:'Runs through 6 Southeast Asian nations to the South China Sea.' },
+  { id:'r_indus', cat:'Rivers', name:'Indus River', lat:28.5, lon:70.3, fact:'Originates near Tibet and flows through Pakistan into the Arabian Sea.' },
+  { id:'r_colorado', cat:'Rivers', name:'Colorado River', lat:36.1, lon:-112.1, fact:'Carved the Grand Canyon in the southwestern United States.' },
+  { id:'r_congo', cat:'Rivers', name:'Congo River', lat:-1.5, lon:19.0, fact:'World’s deepest river, crossing the equator twice.' },
+  { id:'r_euphrates', cat:'Rivers', name:'Euphrates River', lat:34.0, lon:41.0, fact:'Longest river in Western Asia, joining the Tigris in Iraq.' },
+  { id:'r_murray', cat:'Rivers', name:'Murray River', lat:-34.2, lon:142.1, fact:'Australia’s longest river, flowing through southeastern Australia.' },
+  { id:'r_rhine', cat:'Rivers', name:'Rhine River', lat:50.0, lon:8.2, fact:'Major European river flowing from the Swiss Alps to the North Sea.' },
+  { id:'r_yellow', cat:'Rivers', name:'Yellow River', lat:35.8, lon:111.0, fact:'China’s second-longest river, often called the cradle of Chinese civilization.' },
+  { id:'r_zambezi', cat:'Rivers', name:'Zambezi River', lat:-17.9, lon:25.8, fact:'Home to Victoria Falls in southern Africa.' },
+  // Mountains (14)
+  { id:'m_everest', cat:'Mountains', name:'Mount Everest', lat:27.99, lon:86.93, fact:'World’s highest peak above sea level (8,849 m) on the Nepal–Tibet border.' },
+  { id:'m_k2', cat:'Mountains', name:'K2', lat:35.88, lon:76.51, fact:'Second-highest mountain on Earth (8,611 m) in the Karakoram Range.' },
+  { id:'m_kili', cat:'Mountains', name:'Mount Kilimanjaro', lat:-3.07, lon:37.35, fact:'Africa’s highest peak (5,895 m), a dormant volcano in Tanzania.' },
+  { id:'m_denali', cat:'Mountains', name:'Denali', lat:63.07, lon:-151.01, fact:'North America’s tallest peak (6,190 m) in Alaska.' },
+  { id:'m_acon', cat:'Mountains', name:'Aconcagua', lat:-32.65, lon:-70.01, fact:'Highest peak in South America (6,961 m) in the Argentine Andes.' },
+  { id:'m_montblanc', cat:'Mountains', name:'Mont Blanc', lat:45.83, lon:6.86, fact:'Highest mountain in the Alps (4,808 m) between France and Italy.' },
+  { id:'m_fuji', cat:'Mountains', name:'Mount Fuji', lat:35.36, lon:138.73, fact:'Japan’s tallest peak (3,776 m) and iconic active stratovolcano.' },
+  { id:'m_elbrus', cat:'Mountains', name:'Mount Elbrus', lat:43.35, lon:42.44, fact:'Highest peak in Europe (5,642 m) in the Caucasus Mountains.' },
+  { id:'m_uluru', cat:'Mountains', name:'Uluru', lat:-25.34, lon:131.04, fact:'Massive sandstone monolith in Australia’s Red Centre.' },
+  { id:'m_table', cat:'Mountains', name:'Table Mountain', lat:-33.96, lon:18.41, fact:'Flat-topped landmark overlooking Cape Town, South Africa.' },
+  { id:'m_andes', cat:'Mountains', name:'Andes Range', lat:-16.0, lon:-68.0, fact:'World’s longest continental mountain range along western South America.' },
+  { id:'m_alps', cat:'Mountains', name:'Swiss Alps', lat:46.6, lon:8.2, fact:'Major European mountain range spanning eight countries.' },
+  { id:'m_rockies', cat:'Mountains', name:'Rocky Mountains', lat:43.0, lon:-108.0, fact:'Vast mountain system stretching across western North America.' },
+  { id:'m_matterhorn', cat:'Mountains', name:'Matterhorn', lat:45.98, lon:7.66, fact:'Famous pyramid-shaped peak on the Swiss–Italian border.' },
+  // Seas & Gulfs (14)
+  { id:'s_med', cat:'Seas', name:'Mediterranean Sea', lat:35.5, lon:18.0, fact:'Intercontinental sea separating Europe, Africa, and Western Asia.' },
+  { id:'s_red', cat:'Seas', name:'Red Sea', lat:20.0, lon:38.5, fact:'Narrow inlet of the Indian Ocean between Africa and Arabia.' },
+  { id:'s_black', cat:'Seas', name:'Black Sea', lat:43.3, lon:34.0, fact:'Inland sea between Eastern Europe and Western Asia.' },
+  { id:'s_carib', cat:'Seas', name:'Caribbean Sea', lat:15.5, lon:-74.0, fact:'Tropical sea in the Western Hemisphere ringed by the Antilles.' },
+  { id:'s_arabian', cat:'Seas', name:'Arabian Sea', lat:15.0, lon:65.0, fact:'Northwestern region of the Indian Ocean bordering India and Oman.' },
+  { id:'s_scs', cat:'Seas', name:'South China Sea', lat:12.0, lon:113.0, fact:'Busy marginal sea in Southeast Asia linked to the Pacific Ocean.' },
+  { id:'s_tasman', cat:'Seas', name:'Tasman Sea', lat:-37.0, lon:160.0, fact:'Lies between Australia and New Zealand.' },
+  { id:'s_north', cat:'Seas', name:'North Sea', lat:56.0, lon:3.0, fact:'Shelf sea between Great Britain, Scandinavia, and northern Europe.' },
+  { id:'s_baltic', cat:'Seas', name:'Baltic Sea', lat:58.0, lon:20.0, fact:'Brackish sea enclosed by Scandinavia and Central Europe.' },
+  { id:'s_coral', cat:'Seas', name:'Coral Sea', lat:-17.5, lon:153.0, fact:'Home to Australia’s Great Barrier Reef.' },
+  { id:'s_bering', cat:'Seas', name:'Bering Sea', lat:58.0, lon:-174.0, fact:'Marginal sea of the Pacific separating Alaska and Siberia.' },
+  { id:'s_caspian', cat:'Seas', name:'Caspian Sea', lat:42.0, lon:50.5, fact:'World’s largest inland body of water.' },
+  { id:'s_gom', cat:'Seas', name:'Gulf of Mexico', lat:25.0, lon:-90.0, fact:'Ocean basin bordered by the US, Mexico, and Cuba.' },
+  { id:'s_persian', cat:'Seas', name:'Persian Gulf', lat:26.8, lon:51.5, fact:'Strategic gulf between Iran and the Arabian Peninsula.' },
+  // Straits & Canals (11)
+  { id:'st_gib', cat:'Straits', name:'Strait of Gibraltar', lat:35.98, lon:-5.6, fact:'Connects the Atlantic Ocean to the Mediterranean Sea.' },
+  { id:'st_hormuz', cat:'Straits', name:'Strait of Hormuz', lat:26.57, lon:56.25, fact:'Connects the Persian Gulf to the Gulf of Oman.' },
+  { id:'st_malacca', cat:'Straits', name:'Strait of Malacca', lat:2.5, lon:101.5, fact:'Key shipping lane between Malaysia and Sumatra (Indonesia).' },
+  { id:'st_bosphorus', cat:'Straits', name:'Bosporus Strait', lat:41.12, lon:29.06, fact:'Splits Istanbul between Europe and Asia, linking Black & Marmara Seas.' },
+  { id:'st_panama', cat:'Straits', name:'Panama Canal', lat:9.1, lon:-79.7, fact:'82 km artificial waterway connecting the Atlantic and Pacific Oceans.' },
+  { id:'st_suez', cat:'Straits', name:'Suez Canal', lat:30.5, lon:32.35, fact:'Connects the Mediterranean Sea to the Red Sea through Egypt.' },
+  { id:'st_bering', cat:'Straits', name:'Bering Strait', lat:66.0, lon:-168.9, fact:'Separates Russia and Alaska between the Pacific and Arctic Oceans.' },
+  { id:'st_cook', cat:'Straits', name:'Cook Strait', lat:-41.2, lon:174.5, fact:'Separates New Zealand’s North and South Islands.' },
+  { id:'st_dover', cat:'Straits', name:'Dover Strait', lat:51.0, lon:1.5, fact:'Narrowest part of the English Channel between Britain and France.' },
+  { id:'st_babel', cat:'Straits', name:'Bab-el-Mandeb', lat:12.6, lon:43.3, fact:'Links the Red Sea with the Gulf of Aden.' },
+  { id:'st_magellan', cat:'Straits', name:'Strait of Magellan', lat:-53.6, lon:-70.9, fact:'Navigable sea route at the southern tip of South America.' }
+];
+
+let pgCat = 'All';
+let pgMode = 'map'; // 'map' | 'mcq'
+let pgScore = 0;
+let pgTotal = 0;
+let pgStreak = 0;
+let pgBest = parseInt(localStorage.getItem('aa_pg_best') || '0', 10) || 0;
+let pgRecent = [];
+
+function runPhysicalGeo(stage) {
+  const CATS = [
+    { id:'All', label:'🌐 All', color:'#f5c451' },
+    { id:'Rivers', label:'🌊 Rivers', color:'#38bdf8' },
+    { id:'Mountains', label:'⛰️ Mountains', color:'#fb923c' },
+    { id:'Seas', label:'🌊 Seas & Gulfs', color:'#22d3ee' },
+    { id:'Straits', label:'⚓ Straits & Canals', color:'#facc15' }
+  ];
+  const colorByCat = { Rivers:'#38bdf8', Mountains:'#fb923c', Seas:'#22d3ee', Straits:'#facc15' };
+  const getPool = (cat) => cat === 'All' ? PHYS_GEO_DATA : PHYS_GEO_DATA.filter(x => x.cat === cat);
+
+  const nextQuestion = () => {
+    const pool = getPool(pgCat);
+    let fresh = pool.filter(x => !pgRecent.includes(x.id));
+    if (!fresh.length) { pgRecent = []; fresh = pool; }
+    const target = fresh[Math.floor(Math.random() * fresh.length)];
+    pgRecent.push(target.id);
+    if (pgRecent.length > Math.min(20, Math.floor(pool.length / 2))) pgRecent.shift();
+
+    const distractors = pool.filter(x => x.id !== target.id).sort(() => Math.random() - 0.5).slice(0, 3);
+    const mcqOpts = [target, ...distractors].sort(() => Math.random() - 0.5);
+
+    const draw = (pickedId = null) => {
+      const answered = pickedId !== null;
+      const isRight = pickedId === target.id;
+      const catChips = CATS.map(c =>
+        `<button class="gtf-chip ${pgCat === c.id ? 'active' : ''}" data-pg-cat="${c.id}">${c.label} <span style="opacity:.7;">(${getPool(c.id).length})</span></button>`
+      ).join('');
+
+      const feedback = answered
+        ? `<div class="feedback-box" style="max-width:680px;margin:0 auto;">
+            <strong>${isRight ? '✅ Correct!' : '❌ That was not ' + target.name}</strong>
+            <div class="muted" style="margin-top:4px;"><strong>${target.name}</strong> (${target.cat}) — ${target.fact}</div>
+           </div>`
+        : '';
+
+      const optHtml = pgMode === 'mcq'
+        ? `<div class="gtf-opts">${mcqOpts.map(o => {
+            let cls = 'gtf-opt';
+            if (answered) {
+              if (o.id === target.id) cls += ' correct';
+              else if (o.id === pickedId) cls += ' wrong';
+            }
+            return `<button class="${cls}" data-pg-opt="${o.id}" ${answered ? 'disabled' : ''}>${o.name}</button>`;
+          }).join('')}</div>`
+        : '';
+
+      stage.innerHTML = `
+        <div class="eyebrow" style="text-align:center;">🌊 Physical Geography Map • ${pgCat}</div>
+        <div class="gtf-regions">${catChips}</div>
+        <div class="wgg-mode-row">
+          <button class="gtf-chip ${pgMode === 'map' ? 'active' : ''}" data-pg-mode="map">🗺️ Click on Map</button>
+          <button class="gtf-chip ${pgMode === 'mcq' ? 'active' : ''}" data-pg-mode="mcq">🔘 Multiple Choice</button>
+        </div>
+        <div class="gtf-stats">
+          <div class="gtf-pill">Score: <strong>${pgScore}/${pgTotal}</strong></div>
+          <div class="gtf-pill">Streak: <strong>🔥 ${pgStreak}</strong></div>
+          <div class="gtf-pill">Best: <strong>🏆 ${pgBest}</strong></div>
+        </div>
+        <div class="wgg-prompt">${pgMode === 'map' ? `Click on: <span>${target.name}</span>` : `Which ${target.cat.toLowerCase().replace(/s$/, '')} is highlighted?`}</div>
+        <div class="wgg-map-box"><svg id="pgMapSvg" viewBox="0 0 960 460"></svg></div>
+        ${optHtml}
+        ${feedback}
+        <div class="gtf-actions">
+          ${answered ? `<button class="btn btn-gold" id="pgNext">Next Feature →</button>` : `<button class="btn" id="pgSkip">Skip</button>`}
+          <button class="btn" id="pgReset">Reset Score</button>
+        </div>
+      `;
+
+      // Render D3 map + pins
+      const svgEl = stage.querySelector('#pgMapSvg');
+      if (svgEl && typeof d3 !== 'undefined' && worldTopo) {
+        const w = 960, h = 460;
+        const svg = d3.select(svgEl);
+        const features = topojson.feature(worldTopo, worldTopo.objects.countries).features;
+        const proj = d3.geoNaturalEarth1().fitSize([w - 20, h - 20], { type:'FeatureCollection', features });
+        const path = d3.geoPath().projection(proj);
+        const g = svg.append('g').attr('transform', 'translate(10,10)');
+        g.selectAll('path').data(features).enter().append('path')
+          .attr('d', path).attr('fill', '#1c2635').attr('stroke', 'rgba(255,255,255,0.14)').attr('stroke-width', 0.5);
+
+        const pinsData = pgMode === 'map' ? pool : [target];
+        const pinG = g.selectAll('g.wgg-pin').data(pinsData).enter().append('g')
+          .attr('class', 'wgg-pin')
+          .attr('transform', d => {
+            const p = proj([d.lon, d.lat]);
+            return p ? `translate(${p[0]},${p[1]})` : 'translate(-100,-100)';
+          });
+
+        pinG.append('circle')
+          .attr('r', d => {
+            if (pgMode === 'mcq') return 11;
+            if (answered && (d.id === target.id || d.id === pickedId)) return 10;
+            return 6.5;
+          })
+          .attr('fill', d => {
+            if (pgMode === 'mcq') return answered ? (isRight ? '#10b981' : '#ef4444') : '#f5c451';
+            if (answered) {
+              if (d.id === target.id) return '#10b981';
+              if (d.id === pickedId) return '#ef4444';
+              return 'rgba(148,163,184,0.35)';
+            }
+            return colorByCat[d.cat] || '#f5c451';
+          })
+          .attr('stroke', d => (pgMode === 'mcq' || (answered && d.id === target.id)) ? '#fff' : '#090d14')
+          .attr('stroke-width', d => (answered && d.id === target.id) ? 2.4 : 1.4);
+
+        if (answered || pgMode === 'map') {
+          pinG.append('title').text(d => answered ? `${d.name} (${d.cat})` : (pgMode === 'map' ? 'Click to guess' : 'Mystery feature'));
+        }
+        if (pgMode === 'map' && !answered) {
+          pinG.on('click', (_, d) => submitGuess(d.id));
+        }
+      }
+
+      const submitGuess = (id) => {
+        pgTotal++;
+        if (id === target.id) {
+          pgScore++;
+          pgStreak++;
+          if (pgStreak > pgBest) { pgBest = pgStreak; localStorage.setItem('aa_pg_best', String(pgBest)); }
+        } else {
+          pgStreak = 0;
+        }
+        draw(id);
+      };
+
+      stage.querySelectorAll('[data-pg-cat]').forEach(b => b.addEventListener('click', () => {
+        pgCat = b.dataset.pgCat; pgRecent = []; nextQuestion();
+      }));
+      stage.querySelectorAll('[data-pg-mode]').forEach(b => b.addEventListener('click', () => {
+        pgMode = b.dataset.pgMode; draw(null);
+      }));
+      if (!answered) {
+        stage.querySelectorAll('[data-pg-opt]').forEach(b => b.addEventListener('click', () => submitGuess(b.dataset.pgOpt)));
+      } else {
+        stage.querySelector('#pgNext')?.addEventListener('click', nextQuestion);
+      }
+      stage.querySelector('#pgSkip')?.addEventListener('click', nextQuestion);
+      stage.querySelector('#pgReset')?.addEventListener('click', () => {
+        pgScore = 0; pgTotal = 0; pgStreak = 0; pgRecent = []; nextQuestion();
+      });
+    };
+
+    draw(null);
+  };
+
+  nextQuestion();
+}
+
+// === COUNTRIES OF THE WORLD MAP CLICK QUIZ (World & All Continents) ===
+let cmRegion = 'World';
+let cmFound = new Set();
+let cmStreak = 0;
+let cmAttempts = 0;
+let cmCorrect = 0;
+let cmBest = parseInt(localStorage.getItem('aa_cm_best') || '0', 10) || 0;
+
+function runCountriesMapQuiz(stage) {
+  const byCcn3 = new Map(COUNTRIES.filter(c => c.ccn3).map(c => [String(c.ccn3).padStart(3, '0'), c]));
+  const getPool = (regId) => COUNTRIES.filter(c => c.ccn3 && matchesGtfRegion(c, regId));
+  let target = null;
+  let showHint = false;
+  let msg = '';
+  let wrongCode = null;
+
+  const pickNext = () => {
+    const pool = getPool(cmRegion);
+    const left = pool.filter(c => !cmFound.has(String(c.ccn3).padStart(3, '0')));
+    if (!left.length) { target = null; return; }
+    target = left[Math.floor(Math.random() * left.length)];
+    showHint = false;
+  };
+
+  const render = () => {
+    const pool = getPool(cmRegion);
+    if (!pool.length || !worldTopo) {
+      stage.innerHTML = `<div class="muted" style="text-align:center;padding:24px;">Loading world map for <strong>${cmRegion}</strong>… try again in a second.</div>`;
+      return;
+    }
+    if (!target && cmFound.size < pool.length) pickNext();
+    const regionChips = GTF_REGIONS.map(r =>
+      `<button class="gtf-chip ${cmRegion === r.id ? 'active' : ''}" data-cm-reg="${r.id}">${r.label} <span style="opacity:.7;">(${getPool(r.id).length})</span></button>`
+    ).join('');
+    const foundInReg = pool.filter(c => cmFound.has(String(c.ccn3).padStart(3, '0'))).length;
+
+    stage.innerHTML = `
+      <div class="eyebrow" style="text-align:center;">🗺️ Countries Map Quiz • ${cmRegion}</div>
+      <div class="gtf-regions">${regionChips}</div>
+      <div class="gtf-stats">
+        <div class="gtf-pill">Found: <strong>${foundInReg}/${pool.length}</strong></div>
+        <div class="gtf-pill">Score: <strong>${cmCorrect}/${cmAttempts}</strong></div>
+        <div class="gtf-pill">Streak: <strong>🔥 ${cmStreak}</strong></div>
+        <div class="gtf-pill">Best: <strong>🏆 ${cmBest}</strong></div>
+      </div>
+      <div class="wgg-prompt">${target ? `Click on: <span>${target.name}</span>` : `🎉 Completed ${cmRegion}!`}</div>
+      ${msg ? `<div class="muted" style="text-align:center;font-size:13px;margin-bottom:6px;">${msg}</div>` : ''}
+      <div class="wgg-map-box"><svg id="cmMapSvg" viewBox="0 0 960 460"></svg></div>
+      <div class="gtf-actions">
+        ${target ? `<button class="btn" id="cmHintBtn">💡 Highlight Hint</button><button class="btn" id="cmSkipBtn">Skip</button>` : ''}
+        <button class="btn" id="cmResetBtn">Reset Region</button>
+      </div>
+    `;
+
+    const svgEl = stage.querySelector('#cmMapSvg');
+    if (svgEl && typeof d3 !== 'undefined' && worldTopo) {
+      const w = 960, h = 460;
+      const svg = d3.select(svgEl);
+      const features = topojson.feature(worldTopo, worldTopo.objects.countries).features;
+      const targetIds = new Set(pool.map(c => String(c.ccn3).padStart(3, '0')));
+      const fitFeatures = (cmRegion === 'World') ? features : features.filter(f => targetIds.has(String(f.id).padStart(3, '0')));
+      const fitColl = { type:'FeatureCollection', features: fitFeatures.length ? fitFeatures : features };
+      const proj = d3.geoNaturalEarth1().fitExtent([[18, 18], [w - 18, h - 18]], fitColl);
+      const path = d3.geoPath().projection(proj);
+      const tCode = target ? String(target.ccn3).padStart(3, '0') : '';
+
+      svg.selectAll('path').data(features).enter().append('path')
+        .attr('d', path)
+        .attr('class', f => {
+          const id = String(f.id).padStart(3, '0');
+          if (cmFound.has(id)) return 'wgg-country found';
+          if (showHint && id === tCode) return 'wgg-country hint';
+          if (wrongCode && id === wrongCode) return 'wgg-country wrong';
+          return 'wgg-country';
+        })
+        .attr('fill', f => targetIds.has(String(f.id).padStart(3, '0')) ? '#263952' : '#131922')
+        .on('click', (_, f) => {
+          if (!target) return;
+          const id = String(f.id).padStart(3, '0');
+          const clicked = byCcn3.get(id);
+          cmAttempts++;
+          if (id === tCode) {
+            cmCorrect++;
+            cmStreak++;
+            cmFound.add(id);
+            wrongCode = null;
+            if (cmStreak > cmBest) { cmBest = cmStreak; localStorage.setItem('aa_cm_best', String(cmBest)); }
+            msg = `✅ Correct — that’s <strong>${target.name}</strong>${target.capital && target.capital !== '—' ? ' (Capital: ' + target.capital + ')' : ''}!`;
+            pickNext();
+          } else {
+            cmStreak = 0;
+            wrongCode = id;
+            msg = `❌ You clicked <strong>${clicked ? clicked.name : 'another territory'}</strong> — try finding <strong>${target.name}</strong>.`;
+          }
+          render();
+        });
+    }
+
+    stage.querySelectorAll('[data-cm-reg]').forEach(b => b.addEventListener('click', () => {
+      cmRegion = b.dataset.cmReg;
+      target = null;
+      msg = '';
+      wrongCode = null;
+      render();
+    }));
+    stage.querySelector('#cmHintBtn')?.addEventListener('click', () => { showHint = true; render(); });
+    stage.querySelector('#cmSkipBtn')?.addEventListener('click', () => { wrongCode = null; msg = ''; pickNext(); render(); });
+    stage.querySelector('#cmResetBtn')?.addEventListener('click', () => {
+      pool.forEach(c => cmFound.delete(String(c.ccn3).padStart(3, '0')));
+      target = null; msg = ''; wrongCode = null; cmStreak = 0; cmCorrect = 0; cmAttempts = 0; render();
+    });
+  };
+
+  render();
+}
+
+// === CAPITALS MAP CLICK QUIZ (World & All Continents) ===
+let capmRegion = 'World';
+let capmFound = new Set();
+let capmStreak = 0;
+let capmAttempts = 0;
+let capmCorrect = 0;
+let capmBest = parseInt(localStorage.getItem('aa_capm_best') || '0', 10) || 0;
+
+function runCapitalsMapQuiz(stage) {
+  const hasCap = (c) => c && c.capital && String(c.capital).trim() && String(c.capital).trim() !== '—';
+  const byCcn3 = new Map(COUNTRIES.filter(c => c.ccn3).map(c => [String(c.ccn3).padStart(3, '0'), c]));
+  const getPool = (regId) => COUNTRIES.filter(c => c.ccn3 && hasCap(c) && matchesGtfRegion(c, regId));
+  let target = null, showHint = false, msg = '', wrongCode = null;
+
+  const pickNext = () => {
+    const pool = getPool(capmRegion);
+    const left = pool.filter(c => !capmFound.has(String(c.ccn3).padStart(3, '0')));
+    if (!left.length) { target = null; return; }
+    target = left[Math.floor(Math.random() * left.length)];
+    showHint = false;
+  };
+
+  const render = () => {
+    const pool = getPool(capmRegion);
+    if (!pool.length || !worldTopo) {
+      stage.innerHTML = `<div class="muted" style="text-align:center;padding:24px;">Loading capitals map for <strong>${capmRegion}</strong>… try again in a second.</div>`;
+      return;
+    }
+    if (!target && pool.some(c => !capmFound.has(String(c.ccn3).padStart(3, '0')))) pickNext();
+    const regionChips = GTF_REGIONS.map(r =>
+      `<button class="gtf-chip ${capmRegion === r.id ? 'active' : ''}" data-capm-reg="${r.id}">${r.label} <span style="opacity:.7;">(${getPool(r.id).length})</span></button>`
+    ).join('');
+    const foundInReg = pool.filter(c => capmFound.has(String(c.ccn3).padStart(3, '0'))).length;
+
+    stage.innerHTML = `
+      <div class="eyebrow" style="text-align:center;">📍 Capitals Map Quiz • ${capmRegion}</div>
+      <div class="gtf-regions">${regionChips}</div>
+      <div class="gtf-stats">
+        <div class="gtf-pill">Found: <strong>${foundInReg}/${pool.length}</strong></div>
+        <div class="gtf-pill">Score: <strong>${capmCorrect}/${capmAttempts}</strong></div>
+        <div class="gtf-pill">Streak: <strong>🔥 ${capmStreak}</strong></div>
+        <div class="gtf-pill">Best: <strong>🏆 ${capmBest}</strong></div>
+      </div>
+      <div class="wgg-prompt">${target ? `Click the country for capital: <span>${target.capital}</span>` : `🎉 Completed ${capmRegion} capitals!`}</div>
+      ${msg ? `<div class="muted" style="text-align:center;font-size:13px;margin-bottom:6px;">${msg}</div>` : ''}
+      <div class="wgg-map-box"><svg id="capmMapSvg" viewBox="0 0 960 460"></svg></div>
+      <div class="gtf-actions">
+        ${target ? `<button class="btn" id="capmHintBtn">💡 Highlight Country</button><button class="btn" id="capmSkipBtn">Skip</button>` : ''}
+        <button class="btn" id="capmResetBtn">Reset Region</button>
+      </div>
+    `;
+
+    const svgEl = stage.querySelector('#capmMapSvg');
+    if (svgEl && typeof d3 !== 'undefined' && worldTopo) {
+      const w = 960, h = 460;
+      const svg = d3.select(svgEl);
+      const features = topojson.feature(worldTopo, worldTopo.objects.countries).features;
+      const targetIds = new Set(pool.map(c => String(c.ccn3).padStart(3, '0')));
+      const fitFeatures = (capmRegion === 'World') ? features : features.filter(f => targetIds.has(String(f.id).padStart(3, '0')));
+      const proj = d3.geoNaturalEarth1().fitExtent([[18, 18], [w - 18, h - 18]], { type:'FeatureCollection', features: fitFeatures.length ? fitFeatures : features });
+      const path = d3.geoPath().projection(proj);
+      const tCode = target ? String(target.ccn3).padStart(3, '0') : '';
+
+      svg.selectAll('path').data(features).enter().append('path')
+        .attr('d', path)
+        .attr('class', f => {
+          const id = String(f.id).padStart(3, '0');
+          if (capmFound.has(id)) return 'wgg-country found';
+          if (showHint && id === tCode) return 'wgg-country hint';
+          if (wrongCode && id === wrongCode) return 'wgg-country wrong';
+          return 'wgg-country';
+        })
+        .attr('fill', f => targetIds.has(String(f.id).padStart(3, '0')) ? '#263952' : '#131922')
+        .on('click', (_, f) => {
+          if (!target) return;
+          const id = String(f.id).padStart(3, '0');
+          const clicked = byCcn3.get(id);
+          capmAttempts++;
+          if (id === tCode) {
+            capmCorrect++; capmStreak++; capmFound.add(id); wrongCode = null;
+            if (capmStreak > capmBest) { capmBest = capmStreak; localStorage.setItem('aa_capm_best', String(capmBest)); }
+            msg = `✅ Correct — <strong>${target.capital}</strong> is the capital of <strong>${target.name}</strong>!`;
+            pickNext();
+          } else {
+            capmStreak = 0; wrongCode = id;
+            msg = `❌ You clicked <strong>${clicked ? clicked.name : 'another territory'}</strong> — keep looking for <strong>${target.capital}</strong>.`;
+          }
+          render();
+        });
+    }
+
+    stage.querySelectorAll('[data-capm-reg]').forEach(b => b.addEventListener('click', () => {
+      capmRegion = b.dataset.capmReg; target = null; msg = ''; wrongCode = null; render();
+    }));
+    stage.querySelector('#capmHintBtn')?.addEventListener('click', () => { showHint = true; render(); });
+    stage.querySelector('#capmSkipBtn')?.addEventListener('click', () => { wrongCode = null; msg = ''; pickNext(); render(); });
+    stage.querySelector('#capmResetBtn')?.addEventListener('click', () => {
+      pool.forEach(c => capmFound.delete(String(c.ccn3).padStart(3, '0')));
+      target = null; msg = ''; wrongCode = null; capmStreak = 0; capmCorrect = 0; capmAttempts = 0; render();
+    });
+  };
+
+  render();
+}
+
+// === INDIA: 28 STATES & 8 UNION TERRITORIES MAP QUIZ ===
+const INDIA_STATES_DATA = [
+  // 28 States
+  { id:'in_ap', kind:'State', name:'Andhra Pradesh', cap:'Amaravati', lat:15.91, lon:79.74 },
+  { id:'in_ar', kind:'State', name:'Arunachal Pradesh', cap:'Itanagar', lat:28.22, lon:94.73 },
+  { id:'in_as', kind:'State', name:'Assam', cap:'Dispur', lat:26.20, lon:92.94 },
+  { id:'in_br', kind:'State', name:'Bihar', cap:'Patna', lat:25.10, lon:85.31 },
+  { id:'in_cg', kind:'State', name:'Chhattisgarh', cap:'Raipur', lat:21.28, lon:81.87 },
+  { id:'in_ga', kind:'State', name:'Goa', cap:'Panaji', lat:15.30, lon:74.12 },
+  { id:'in_gj', kind:'State', name:'Gujarat', cap:'Gandhinagar', lat:22.26, lon:71.19 },
+  { id:'in_hr', kind:'State', name:'Haryana', cap:'Chandigarh', lat:29.06, lon:76.09 },
+  { id:'in_hp', kind:'State', name:'Himachal Pradesh', cap:'Shimla', lat:31.10, lon:77.17 },
+  { id:'in_jh', kind:'State', name:'Jharkhand', cap:'Ranchi', lat:23.61, lon:85.28 },
+  { id:'in_ka', kind:'State', name:'Karnataka', cap:'Bengaluru', lat:15.32, lon:75.71 },
+  { id:'in_kl', kind:'State', name:'Kerala', cap:'Thiruvananthapuram', lat:10.85, lon:76.27 },
+  { id:'in_mp', kind:'State', name:'Madhya Pradesh', cap:'Bhopal', lat:22.97, lon:78.66 },
+  { id:'in_mh', kind:'State', name:'Maharashtra', cap:'Mumbai', lat:19.75, lon:75.71 },
+  { id:'in_mn', kind:'State', name:'Manipur', cap:'Imphal', lat:24.66, lon:93.91 },
+  { id:'in_ml', kind:'State', name:'Meghalaya', cap:'Shillong', lat:25.47, lon:91.37 },
+  { id:'in_mz', kind:'State', name:'Mizoram', cap:'Aizawl', lat:23.16, lon:92.94 },
+  { id:'in_nl', kind:'State', name:'Nagaland', cap:'Kohima', lat:26.16, lon:94.56 },
+  { id:'in_od', kind:'State', name:'Odisha', cap:'Bhubaneswar', lat:20.95, lon:85.10 },
+  { id:'in_pb', kind:'State', name:'Punjab', cap:'Chandigarh', lat:31.15, lon:75.34 },
+  { id:'in_rj', kind:'State', name:'Rajasthan', cap:'Jaipur', lat:27.02, lon:74.22 },
+  { id:'in_sk', kind:'State', name:'Sikkim', cap:'Gangtok', lat:27.53, lon:88.51 },
+  { id:'in_tn', kind:'State', name:'Tamil Nadu', cap:'Chennai', lat:11.13, lon:78.66 },
+  { id:'in_ts', kind:'State', name:'Telangana', cap:'Hyderabad', lat:18.11, lon:79.02 },
+  { id:'in_tr', kind:'State', name:'Tripura', cap:'Agartala', lat:23.94, lon:91.99 },
+  { id:'in_up', kind:'State', name:'Uttar Pradesh', cap:'Lucknow', lat:26.85, lon:80.95 },
+  { id:'in_uk', kind:'State', name:'Uttarakhand', cap:'Dehradun', lat:30.07, lon:79.02 },
+  { id:'in_wb', kind:'State', name:'West Bengal', cap:'Kolkata', lat:22.99, lon:87.86 },
+  // 8 Union Territories
+  { id:'ut_an', kind:'UT', name:'Andaman & Nicobar Islands', cap:'Sri Vijaya Puram', lat:11.74, lon:92.66 },
+  { id:'ut_ch', kind:'UT', name:'Chandigarh', cap:'Chandigarh', lat:30.73, lon:76.78 },
+  { id:'ut_dn', kind:'UT', name:'Dadra & Nagar Haveli and Daman & Diu', cap:'Daman', lat:20.40, lon:72.83 },
+  { id:'ut_dl', kind:'UT', name:'Delhi (NCT)', cap:'New Delhi', lat:28.61, lon:77.21 },
+  { id:'ut_jk', kind:'UT', name:'Jammu & Kashmir', cap:'Srinagar / Jammu', lat:33.78, lon:76.58 },
+  { id:'ut_la', kind:'UT', name:'Ladakh', cap:'Leh', lat:34.15, lon:77.58 },
+  { id:'ut_ld', kind:'UT', name:'Lakshadweep', cap:'Kavaratti', lat:10.57, lon:72.64 },
+  { id:'ut_py', kind:'UT', name:'Puducherry', cap:'Puducherry', lat:11.94, lon:79.81 }
+];
+
+let inFilter = 'All';
+let inMode = 'map';
+let inScore = 0, inTotal = 0, inStreak = 0;
+let inBest = parseInt(localStorage.getItem('aa_in_best') || '0', 10) || 0;
+let inRecent = [];
+
+function runIndiaStatesQuiz(stage) {
+  const getPool = (f) => f === 'All' ? INDIA_STATES_DATA : INDIA_STATES_DATA.filter(x => x.kind === f);
+  const nextQuestion = () => {
+    const pool = getPool(inFilter);
+    let fresh = pool.filter(x => !inRecent.includes(x.id));
+    if (!fresh.length) { inRecent = []; fresh = pool; }
+    const target = fresh[Math.floor(Math.random() * fresh.length)];
+    inRecent.push(target.id);
+    if (inRecent.length > Math.min(18, Math.floor(pool.length / 2))) inRecent.shift();
+    const mcqOpts = [target, ...pool.filter(x => x.id !== target.id).sort(() => Math.random() - 0.5).slice(0, 3)].sort(() => Math.random() - 0.5);
+
+    const draw = (pickedId = null) => {
+      const answered = pickedId !== null;
+      const isRight = pickedId === target.id;
+      const chips = [
+        { id:'All', label:'🇮🇳 All (36)' },
+        { id:'State', label:'States (28)' },
+        { id:'UT', label:'Union Territories (8)' }
+      ].map(c => `<button class="gtf-chip ${inFilter === c.id ? 'active' : ''}" data-in-filt="${c.id}">${c.label}</button>`).join('');
+
+      const feedback = answered
+        ? `<div class="feedback-box" style="max-width:640px;margin:0 auto;">
+            <strong>${isRight ? '✅ Correct!' : '❌ Not quite — that’s ' + target.name}</strong>
+            <div class="muted" style="margin-top:4px;">Capital: <strong>${target.cap}</strong> • Type: ${target.kind === 'UT' ? 'Union Territory' : 'State'}</div>
+           </div>`
+        : '';
+
+      const optHtml = inMode === 'mcq'
+        ? `<div class="gtf-opts">${mcqOpts.map(o => {
+            let cls = 'gtf-opt';
+            if (answered) {
+              if (o.id === target.id) cls += ' correct';
+              else if (o.id === pickedId) cls += ' wrong';
+            }
+            return `<button class="${cls}" data-in-opt="${o.id}" ${answered ? 'disabled' : ''}>${o.name}</button>`;
+          }).join('')}</div>`
+        : '';
+
+      stage.innerHTML = `
+        <div class="eyebrow" style="text-align:center;">🇮🇳 India States &amp; Union Territories</div>
+        <div class="gtf-regions">${chips}</div>
+        <div class="wgg-mode-row">
+          <button class="gtf-chip ${inMode === 'map' ? 'active' : ''}" data-in-mode="map">🗺️ Click on Map</button>
+          <button class="gtf-chip ${inMode === 'mcq' ? 'active' : ''}" data-in-mode="mcq">🔘 Multiple Choice</button>
+        </div>
+        <div class="gtf-stats">
+          <div class="gtf-pill">Score: <strong>${inScore}/${inTotal}</strong></div>
+          <div class="gtf-pill">Streak: <strong>🔥 ${inStreak}</strong></div>
+          <div class="gtf-pill">Best: <strong>🏆 ${inBest}</strong></div>
+        </div>
+        <div class="wgg-prompt">${inMode === 'map' ? `Click on: <span>${target.name}</span>` : `Which ${target.kind === 'UT' ? 'Union Territory' : 'state'} is highlighted?`}</div>
+        <div class="wgg-map-box" style="max-width:620px;"><svg id="inMapSvg" viewBox="0 0 600 560"></svg></div>
+        ${optHtml}
+        ${feedback}
+        <div class="gtf-actions">
+          ${answered ? `<button class="btn btn-gold" id="inNext">Next →</button>` : `<button class="btn" id="inSkip">Skip</button>`}
+          <button class="btn" id="inReset">Reset Score</button>
+        </div>
+      `;
+
+      const svgEl = stage.querySelector('#inMapSvg');
+      if (svgEl && typeof d3 !== 'undefined' && worldTopo) {
+        const w = 600, h = 560;
+        const svg = d3.select(svgEl);
+        const features = topojson.feature(worldTopo, worldTopo.objects.countries).features;
+        const indiaFeat = features.find(f => String(f.id).padStart(3, '0') === '356');
+        const fitObj = indiaFeat || { type:'FeatureCollection', features };
+        const proj = d3.geoMercator().fitExtent([[32, 32], [w - 32, h - 32]], fitObj);
+        const path = d3.geoPath().projection(proj);
+
+        svg.selectAll('path').data(features).enter().append('path')
+          .attr('d', path)
+          .attr('fill', f => String(f.id).padStart(3, '0') === '356' ? '#1f2d42' : '#10151d')
+          .attr('stroke', f => String(f.id).padStart(3, '0') === '356' ? 'rgba(245,196,81,0.45)' : 'rgba(255,255,255,0.08)')
+          .attr('stroke-width', f => String(f.id).padStart(3, '0') === '356' ? 1.4 : 0.4);
+
+        const pins = inMode === 'map' ? pool : [target];
+        const pinG = svg.selectAll('g.wgg-pin').data(pins).enter().append('g')
+          .attr('class', 'wgg-pin')
+          .attr('transform', d => {
+            const p = proj([d.lon, d.lat]);
+            return p ? `translate(${p[0]},${p[1]})` : 'translate(-100,-100)';
+          });
+
+        pinG.append('circle')
+          .attr('r', d => (inMode === 'mcq' ? 11 : (answered && (d.id === target.id || d.id === pickedId) ? 10 : 7)))
+          .attr('fill', d => {
+            if (inMode === 'mcq') return answered ? (isRight ? '#10b981' : '#ef4444') : '#f5c451';
+            if (answered) {
+              if (d.id === target.id) return '#10b981';
+              if (d.id === pickedId) return '#ef4444';
+              return 'rgba(148,163,184,0.35)';
+            }
+            return d.kind === 'UT' ? '#22d3ee' : '#f5c451';
+          })
+          .attr('stroke', '#090d14').attr('stroke-width', 1.6);
+
+        pinG.append('title').text(d => answered ? `${d.name} (${d.cap})` : (inMode === 'map' ? 'Click to guess' : 'Mystery state/UT'));
+        if (inMode === 'map' && !answered) pinG.on('click', (_, d) => submit(d.id));
+      }
+
+      const submit = (id) => {
+        inTotal++;
+        if (id === target.id) {
+          inScore++; inStreak++;
+          if (inStreak > inBest) { inBest = inStreak; localStorage.setItem('aa_in_best', String(inBest)); }
+        } else { inStreak = 0; }
+        draw(id);
+      };
+
+      stage.querySelectorAll('[data-in-filt]').forEach(b => b.addEventListener('click', () => { inFilter = b.dataset.inFilt; inRecent = []; nextQuestion(); }));
+      stage.querySelectorAll('[data-in-mode]').forEach(b => b.addEventListener('click', () => { inMode = b.dataset.inMode; draw(null); }));
+      if (!answered) stage.querySelectorAll('[data-in-opt]').forEach(b => b.addEventListener('click', () => submit(b.dataset.inOpt)));
+      else stage.querySelector('#inNext')?.addEventListener('click', nextQuestion);
+      stage.querySelector('#inSkip')?.addEventListener('click', nextQuestion);
+      stage.querySelector('#inReset')?.addEventListener('click', () => { inScore = 0; inTotal = 0; inStreak = 0; inRecent = []; nextQuestion(); });
+    };
+    draw(null);
+  };
+  nextQuestion();
+}
+
+// === OCEANS, CONTINENTS & ISLANDS MAP QUIZ ===
+const WORLD_FEATURES_DATA = [
+  // 5 Oceans
+  { id:'o_pac', cat:'Oceans', name:'Pacific Ocean', lat:0, lon:-140, fact:'Largest and deepest ocean on Earth, covering ~30% of the surface.' },
+  { id:'o_atl', cat:'Oceans', name:'Atlantic Ocean', lat:22, lon:-38, fact:'Second-largest ocean, separating the Americas from Europe and Africa.' },
+  { id:'o_ind', cat:'Oceans', name:'Indian Ocean', lat:-18, lon:78, fact:'Third-largest ocean, bounded by Asia, Africa, and Australia.' },
+  { id:'o_arc', cat:'Oceans', name:'Arctic Ocean', lat:82, lon:0, fact:'Smallest and shallowest ocean, surrounding the North Pole.' },
+  { id:'o_sou', cat:'Oceans', name:'Southern Ocean', lat:-64, lon:25, fact:'Encircles Antarctica south of 60°S latitude.' },
+  // 7 Continents
+  { id:'c_asia', cat:'Continents', name:'Asia', lat:45, lon:95, fact:'Largest and most populous continent on Earth.' },
+  { id:'c_afr', cat:'Continents', name:'Africa', lat:5, lon:20, fact:'Second-largest continent with 54 sovereign countries.' },
+  { id:'c_na', cat:'Continents', name:'North America', lat:48, lon:-102, fact:'Third-largest continent spanning from Canada to Panama.' },
+  { id:'c_sa', cat:'Continents', name:'South America', lat:-18, lon:-60, fact:'Home to the Amazon Rainforest and Andes Mountains.' },
+  { id:'c_ant', cat:'Continents', name:'Antarctica', lat:-78, lon:10, fact:'Coldest, driest, and windiest continent on Earth.' },
+  { id:'c_eur', cat:'Continents', name:'Europe', lat:52, lon:14, fact:'Peninsula continent rich in dense cultural and historic regions.' },
+  { id:'c_aus', cat:'Continents', name:'Australia (Oceania)', lat:-25, lon:135, fact:'Smallest continent by land area and a single sovereign country.' },
+  // 16 Major Islands
+  { id:'i_gl', cat:'Islands', name:'Greenland', lat:72, lon:-42, fact:'World’s largest non-continental island (autonomous territory of Denmark).' },
+  { id:'i_ng', cat:'Islands', name:'New Guinea', lat:-5.5, lon:141, fact:'Second-largest island, shared by Indonesia and Papua New Guinea.' },
+  { id:'i_bor', cat:'Islands', name:'Borneo', lat:0.5, lon:114.5, fact:'Third-largest island, shared by Indonesia, Malaysia, and Brunei.' },
+  { id:'i_mad', cat:'Islands', name:'Madagascar', lat:-19.5, lon:46.8, fact:'Fourth-largest island, famous for unique wildlife like lemurs.' },
+  { id:'i_sum', cat:'Islands', name:'Sumatra', lat:-0.5, lon:101.5, fact:'Large western Indonesian island along the Strait of Malacca.' },
+  { id:'i_hon', cat:'Islands', name:'Honshu', lat:36.2, lon:138.3, fact:'Largest and most populous island of Japan (Tokyo, Kyoto, Osaka).' },
+  { id:'i_gb', cat:'Islands', name:'Great Britain', lat:54, lon:-2.5, fact:'Largest European island comprising England, Scotland, and Wales.' },
+  { id:'i_ice', cat:'Islands', name:'Iceland', lat:65, lon:-19, fact:'Volcanic Nordic island sitting on the Mid-Atlantic Ridge.' },
+  { id:'i_cuba', cat:'Islands', name:'Cuba', lat:21.5, lon:-79.0, fact:'Largest island in the Caribbean Sea.' },
+  { id:'i_sl', cat:'Islands', name:'Sri Lanka', lat:7.8, lon:80.7, fact:'Island nation just south of India across the Palk Strait.' },
+  { id:'i_tas', cat:'Islands', name:'Tasmania', lat:-42.0, lon:146.5, fact:'Australian island state south of the mainland.' },
+  { id:'i_jav', cat:'Islands', name:'Java', lat:-7.5, lon:110.5, fact:'World’s most populous island (home to Jakarta, Indonesia).' },
+  { id:'i_nzs', cat:'Islands', name:'New Zealand (South Island)', lat:-43.5, lon:170.5, fact:'Home to the dramatic Southern Alps.' },
+  { id:'i_haw', cat:'Islands', name:'Hawaii (Big Island)', lat:19.6, lon:-155.5, fact:'Largest and youngest island in the Hawaiian volcanic chain.' },
+  { id:'i_cyp', cat:'Islands', name:'Cyprus', lat:35.1, lon:33.3, fact:'Eastern Mediterranean island south of Turkey.' },
+  { id:'i_phi', cat:'Islands', name:'Luzon', lat:16.0, lon:121.0, fact:'Largest island of the Philippines, home to Manila.' }
+];
+
+let wfCat = 'All';
+let wfMode = 'map';
+let wfScore = 0, wfTotal = 0, wfStreak = 0;
+let wfBest = parseInt(localStorage.getItem('aa_wf_best') || '0', 10) || 0;
+let wfRecent = [];
+
+function runWorldFeaturesQuiz(stage) {
+  const CATS = [
+    { id:'All', label:'🌐 All' },
+    { id:'Oceans', label:'🌊 Oceans' },
+    { id:'Continents', label:'🌍 Continents' },
+    { id:'Islands', label:'🏝️ Islands' }
+  ];
+  const colorByCat = { Oceans:'#38bdf8', Continents:'#f5c451', Islands:'#34d399' };
+  const getPool = (c) => c === 'All' ? WORLD_FEATURES_DATA : WORLD_FEATURES_DATA.filter(x => x.cat === c);
+
+  const nextQuestion = () => {
+    const pool = getPool(wfCat);
+    let fresh = pool.filter(x => !wfRecent.includes(x.id));
+    if (!fresh.length) { wfRecent = []; fresh = pool; }
+    const target = fresh[Math.floor(Math.random() * fresh.length)];
+    wfRecent.push(target.id);
+    if (wfRecent.length > Math.min(16, Math.floor(pool.length / 2))) wfRecent.shift();
+    const mcqOpts = [target, ...pool.filter(x => x.id !== target.id).sort(() => Math.random() - 0.5).slice(0, 3)].sort(() => Math.random() - 0.5);
+
+    const draw = (pickedId = null) => {
+      const answered = pickedId !== null;
+      const isRight = pickedId === target.id;
+      const catChips = CATS.map(c => `<button class="gtf-chip ${wfCat === c.id ? 'active' : ''}" data-wf-cat="${c.id}">${c.label} <span style="opacity:.7;">(${getPool(c.id).length})</span></button>`).join('');
+      const feedback = answered
+        ? `<div class="feedback-box" style="max-width:680px;margin:0 auto;">
+            <strong>${isRight ? '✅ Correct!' : '❌ That was not ' + target.name}</strong>
+            <div class="muted" style="margin-top:4px;"><strong>${target.name}</strong> (${target.cat}) — ${target.fact}</div>
+           </div>` : '';
+      const optHtml = wfMode === 'mcq'
+        ? `<div class="gtf-opts">${mcqOpts.map(o => {
+            let cls = 'gtf-opt';
+            if (answered) {
+              if (o.id === target.id) cls += ' correct';
+              else if (o.id === pickedId) cls += ' wrong';
+            }
+            return `<button class="${cls}" data-wf-opt="${o.id}" ${answered ? 'disabled' : ''}>${o.name}</button>`;
+          }).join('')}</div>` : '';
+
+      stage.innerHTML = `
+        <div class="eyebrow" style="text-align:center;">🌐 Oceans, Continents &amp; Islands • ${wfCat}</div>
+        <div class="gtf-regions">${catChips}</div>
+        <div class="wgg-mode-row">
+          <button class="gtf-chip ${wfMode === 'map' ? 'active' : ''}" data-wf-mode="map">🗺️ Click on Map</button>
+          <button class="gtf-chip ${wfMode === 'mcq' ? 'active' : ''}" data-wf-mode="mcq">🔘 Multiple Choice</button>
+        </div>
+        <div class="gtf-stats">
+          <div class="gtf-pill">Score: <strong>${wfScore}/${wfTotal}</strong></div>
+          <div class="gtf-pill">Streak: <strong>🔥 ${wfStreak}</strong></div>
+          <div class="gtf-pill">Best: <strong>🏆 ${wfBest}</strong></div>
+        </div>
+        <div class="wgg-prompt">${wfMode === 'map' ? `Click on: <span>${target.name}</span>` : `Which ${target.cat.toLowerCase().replace(/s$/, '')} is highlighted?`}</div>
+        <div class="wgg-map-box"><svg id="wfMapSvg" viewBox="0 0 960 460"></svg></div>
+        ${optHtml}
+        ${feedback}
+        <div class="gtf-actions">
+          ${answered ? `<button class="btn btn-gold" id="wfNext">Next →</button>` : `<button class="btn" id="wfSkip">Skip</button>`}
+          <button class="btn" id="wfReset">Reset Score</button>
+        </div>
+      `;
+
+      const svgEl = stage.querySelector('#wfMapSvg');
+      if (svgEl && typeof d3 !== 'undefined' && worldTopo) {
+        const w = 960, h = 460;
+        const svg = d3.select(svgEl);
+        const features = topojson.feature(worldTopo, worldTopo.objects.countries).features;
+        const proj = d3.geoNaturalEarth1().fitSize([w - 20, h - 20], { type:'FeatureCollection', features });
+        const path = d3.geoPath().projection(proj);
+        const g = svg.append('g').attr('transform', 'translate(10,10)');
+        g.selectAll('path').data(features).enter().append('path')
+          .attr('d', path).attr('fill', '#1c2635').attr('stroke', 'rgba(255,255,255,0.14)').attr('stroke-width', 0.5);
+
+        const pins = wfMode === 'map' ? pool : [target];
+        const pinG = g.selectAll('g.wgg-pin').data(pins).enter().append('g')
+          .attr('class', 'wgg-pin')
+          .attr('transform', d => {
+            const p = proj([d.lon, d.lat]);
+            return p ? `translate(${p[0]},${p[1]})` : 'translate(-100,-100)';
+          });
+
+        pinG.append('circle')
+          .attr('r', d => wfMode === 'mcq' ? 12 : (answered && (d.id === target.id || d.id === pickedId) ? 10 : 7))
+          .attr('fill', d => {
+            if (wfMode === 'mcq') return answered ? (isRight ? '#10b981' : '#ef4444') : '#f5c451';
+            if (answered) {
+              if (d.id === target.id) return '#10b981';
+              if (d.id === pickedId) return '#ef4444';
+              return 'rgba(148,163,184,0.35)';
+            }
+            return colorByCat[d.cat] || '#f5c451';
+          })
+          .attr('stroke', '#090d14').attr('stroke-width', 1.5);
+        pinG.append('title').text(d => answered ? `${d.name} (${d.cat})` : (wfMode === 'map' ? 'Click to guess' : 'Mystery feature'));
+        if (wfMode === 'map' && !answered) pinG.on('click', (_, d) => submit(d.id));
+      }
+
+      const submit = (id) => {
+        wfTotal++;
+        if (id === target.id) {
+          wfScore++; wfStreak++;
+          if (wfStreak > wfBest) { wfBest = wfStreak; localStorage.setItem('aa_wf_best', String(wfBest)); }
+        } else { wfStreak = 0; }
+        draw(id);
+      };
+
+      stage.querySelectorAll('[data-wf-cat]').forEach(b => b.addEventListener('click', () => { wfCat = b.dataset.wfCat; wfRecent = []; nextQuestion(); }));
+      stage.querySelectorAll('[data-wf-mode]').forEach(b => b.addEventListener('click', () => { wfMode = b.dataset.wfMode; draw(null); }));
+      if (!answered) stage.querySelectorAll('[data-wf-opt]').forEach(b => b.addEventListener('click', () => submit(b.dataset.wfOpt)));
+      else stage.querySelector('#wfNext')?.addEventListener('click', nextQuestion);
+      stage.querySelector('#wfSkip')?.addEventListener('click', nextQuestion);
+      stage.querySelector('#wfReset')?.addEventListener('click', () => { wfScore = 0; wfTotal = 0; wfStreak = 0; wfRecent = []; nextQuestion(); });
+    };
+    draw(null);
+  };
+  nextQuestion();
+}
+
+function runFlagCapital(stage) {
+  const hasCapital = (c) => c && c.capital && String(c.capital).trim() && String(c.capital).trim() !== '—';
+  const getPool = (regId) => COUNTRIES.filter(c => hasCapital(c) && matchesGtfRegion(c, regId));
+
+  const nextQuestion = () => {
+    const pool = getPool(fcRegion);
+    if (pool.length < 4) {
+      stage.innerHTML = `<div class="muted" style="text-align:center;padding:24px;">Loading capitals for <strong>${fcRegion}</strong>… try again in a second once world data finishes loading.</div>`;
+      return;
+    }
+    let fresh = pool.filter(c => !fcRecent.includes((c.cca2 || c.iso)));
+    if (fresh.length === 0) {
+      fcRecent = [];
+      fresh = pool;
+    }
+    const target = fresh[Math.floor(Math.random() * fresh.length)];
+    const targetCode = (target.cca2 || target.iso);
+    fcRecent.push(targetCode);
+    if (fcRecent.length > Math.min(25, Math.floor(pool.length / 2))) fcRecent.shift();
+
+    const targetCapLow = String(target.capital).trim().toLowerCase();
+    const usedCaps = new Set([targetCapLow]);
+    const distractors = [];
+    const shuffled = pool.filter(c => (c.cca2 || c.iso) !== targetCode).sort(() => Math.random() - 0.5);
+    for (const d of shuffled) {
+      if (distractors.length >= 3) break;
+      const capLow = String(d.capital).trim().toLowerCase();
+      if (usedCaps.has(capLow)) continue;
+      usedCaps.add(capLow);
+      distractors.push(d);
+    }
+    const options = [target, ...distractors].sort(() => Math.random() - 0.5);
+    let hintShown = false;
+
+    const draw = (pickedIso = null) => {
+      const answered = pickedIso !== null;
+      const isRight = pickedIso === targetCode;
+      const regionChips = GTF_REGIONS.map(r => {
+        const cnt = getPool(r.id).length;
+        return `<button class="gtf-chip ${fcRegion === r.id ? 'active' : ''}" data-fc-reg="${r.id}">${r.label} <span style="opacity:.7;font-weight:500;">(${cnt})</span></button>`;
+      }).join('');
+
+      const optHtml = options.map(o => {
+        const oCode = (o.cca2 || o.iso);
+        let cls = 'gtf-opt';
+        if (answered) {
+          if (oCode === targetCode) cls += ' correct';
+          else if (oCode === pickedIso) cls += ' wrong';
+        }
+        return `<button class="${cls}" data-fc-opt="${oCode}" ${answered ? 'disabled' : ''}>${o.capital}</button>`;
+      }).join('');
+
+      const subLabel = target.subregion ? `${target.region} • ${target.subregion}` : target.region;
+      const flagSrc = `https://flagcdn.com/w640/${targetCode.toLowerCase()}.png`;
+      const countryLine = (hintShown || answered)
+        ? `<div style="text-align:center;font-size:15px;font-weight:700;margin:6px 0 2px;color:var(--gold,#f5c451);">${target.name}</div>`
+        : `<div style="text-align:center;margin:6px 0 2px;"><button class="btn" id="fcHintBtn" style="padding:4px 12px;font-size:12px;">💡 Show Country Name</button></div>`;
+
+      const feedback = answered
+        ? `<div class="feedback-box" style="max-width:620px;margin:0 auto;">
+            <strong>${isRight ? '✅ Correct!' : '❌ Not quite — the capital of ' + target.name + ' is ' + target.capital}</strong>
+            <div class="muted" style="margin-top:4px;">Country: <strong>${target.name}</strong> • ${subLabel}</div>
+           </div>`
+        : '';
+
+      stage.innerHTML = `
+        <div class="eyebrow" style="text-align:center;">🏛️ Flag → Capital • ${fcRegion}</div>
+        <div class="gtf-regions" id="fcRegions">${regionChips}</div>
+        <div class="gtf-stats">
+          <div class="gtf-pill">Score: <strong>${fcScore}/${fcTotal}</strong></div>
+          <div class="gtf-pill">Streak: <strong>🔥 ${fcStreak}</strong></div>
+          <div class="gtf-pill">Best: <strong>🏆 ${fcBest}</strong></div>
+        </div>
+        <div class="gtf-flag-wrap">
+          <img src="${flagSrc}" alt="Country flag" loading="eager" />
+        </div>
+        ${countryLine}
+        <div class="muted" style="text-align:center;font-size:13px;margin:4px 0 12px;">What is the capital of this country?</div>
+        <div class="gtf-opts" id="fcOpts">${optHtml}</div>
+        ${feedback}
+        <div class="gtf-actions">
+          ${answered
+            ? `<button class="btn btn-gold" id="fcNext">Next Flag →</button>`
+            : `<button class="btn" id="fcSkip">Skip Flag</button>`}
+          <button class="btn" id="fcReset">Reset Score</button>
+        </div>
+      `;
+
+      stage.querySelectorAll('[data-fc-reg]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          fcRegion = btn.dataset.fcReg;
+          fcRecent = [];
+          nextQuestion();
+        });
+      });
+
+      const hintBtn = stage.querySelector('#fcHintBtn');
+      if (hintBtn) {
+        hintBtn.addEventListener('click', () => {
+          hintShown = true;
+          draw(null);
+        });
+      }
+
+      if (!answered) {
+        stage.querySelectorAll('[data-fc-opt]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const pick = btn.dataset.fcOpt;
+            fcTotal++;
+            if (pick === targetCode) {
+              fcScore++;
+              fcStreak++;
+              if (fcStreak > fcBest) {
+                fcBest = fcStreak;
+                localStorage.setItem('aa_fc_best', String(fcBest));
+              }
+            } else {
+              fcStreak = 0;
+            }
+            draw(pick);
+          });
+        });
+      } else {
+        stage.querySelector('#fcNext')?.addEventListener('click', nextQuestion);
+      }
+
+      stage.querySelector('#fcSkip')?.addEventListener('click', nextQuestion);
+      stage.querySelector('#fcReset')?.addEventListener('click', () => {
+        fcScore = 0;
+        fcTotal = 0;
+        fcStreak = 0;
+        fcRecent = [];
+        nextQuestion();
+      });
+    };
+
+    draw(null);
+  };
+
+  nextQuestion();
+}
 // === V5: THE 96 — EUROPE'S TOP 5 LEAGUES (2026-27) ===
 const TOP5_LEAGUES = [
   { id:'ALL', label:'🌍 All (168)', ccn3s:['826','724','380','276','250'], color:'#22c55e' },
