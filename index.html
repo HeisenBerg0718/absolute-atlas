@@ -1928,6 +1928,7 @@ document.getElementById('brandHome').addEventListener('click', () => switchView(
 function switchView(v) {
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
   document.querySelectorAll('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
+  if (v === 'atlas') { const s = document.getElementById('worldMapSvg'); if (s && s.children.length === 0) loadWorldMap(); }
   if (v === 'games') renderGame();
   if (v === 'vault') renderVault();
   if (v === 'deep') renderDeepDive();
@@ -1981,21 +1982,30 @@ function renderAtlasGrid() {
 }
 
 // === INTERACTIVE WORLD MAP (D3 + TopoJSON) ===
+let __lwmRetries = 0;
 async function loadWorldMap() {
   if (!worldTopo && typeof BUNDLED_WORLD_TOPO_110M !== 'undefined') {
     worldTopo = BUNDLED_WORLD_TOPO_110M;
   }
-  if (worldTopo) {
-    drawWorldMap(document.getElementById('worldMapSvg'), false);
+  if (typeof d3 === 'undefined' || typeof topojson === 'undefined') {
+    if (__lwmRetries++ < 120) setTimeout(loadWorldMap, 120);
     return;
   }
-  try {
-    const res = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');
-    if (!res.ok) return;
-    worldTopo = await res.json();
-    drawWorldMap(document.getElementById('worldMapSvg'), false);
-  } catch (_) {}
+  if (!worldTopo) {
+    try {
+      const res = await fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json');
+      if (res.ok) worldTopo = await res.json();
+    } catch (_) {}
+  }
+  const svgEl = document.getElementById('worldMapSvg');
+  if (worldTopo && svgEl) {
+    drawWorldMap(svgEl, false);
+  }
 }
+window.addEventListener('load', () => {
+  const svgEl = document.getElementById('worldMapSvg');
+  if (svgEl && svgEl.children.length === 0) loadWorldMap();
+});
 
 
 // World Geography Games-style bright vibrant palette
