@@ -703,18 +703,49 @@ let worldTopo = null;
 let wikiCache = {};
 
 // Hydrate full world list from REST Countries API
+function applyHydratedCountries(list, label) {
+  if (!Array.isArray(list) || list.length <= 100) return false;
+  COUNTRIES = list;
+  const chip = document.getElementById('dataStatusChip');
+  if (chip) chip.textContent = label || `Live: ${COUNTRIES.length} countries`;
+  renderAtlasGrid();
+  if (worldTopo) drawWorldMap(document.getElementById('worldMapSvg'), false);
+  if (document.getElementById('view-games')?.classList.contains('active')) renderGame();
+  return true;
+}
+
+async function fetchJsonWithTimeout(url, ms = 10000) {
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } finally {
+    clearTimeout(t);
+  }
+}
+
 async function hydrateCountries() {
   const chip = document.getElementById('dataStatusChip');
+  // 1. Instant hydrate from localStorage cache if available
   try {
-    // REST Countries v3.1 caps ?fields= at 10 fields per request, so split into two parallel fetches
-    const [resA, resB] = await Promise.all([
-      fetch('https://restcountries.com/v3.1/all?fields=name,cca2,cca3,ccn3,capital,region,subregion,population,area'),
-      fetch('https://restcountries.com/v3.1/all?fields=cca2,languages,currencies,borders,coatOfArms,latlng')
+    const cached = JSON.parse(localStorage.getItem('aa_countries_v10') || 'null');
+    if (Array.isArray(cached) && cached.length > 100) {
+      applyHydratedCountries(cached, `Cached: ${cached.length} countries`);
+    }
+  } catch (_) {}
+
+  // 2. Live fetch (split into <=10 fields per REST Countries v3.1 limit)
+  try {
+    const [rA, rB] = await Promise.allSettled([
+      fetchJsonWithTimeout('https://restcountries.com/v3.1/all?fields=name,cca2,cca3,ccn3,capital,region,subregion,population,area', 12000),
+      fetchJsonWithTimeout('https://restcountries.com/v3.1/all?fields=cca2,languages,currencies,borders,coatOfArms,latlng', 12000)
     ]);
-    if (!resA.ok) return;
-    const rawA = await resA.json();
-    const rawB = resB.ok ? await resB.json() : [];
-    const extraByCode = new Map((Array.isArray(rawB) ? rawB : []).filter(r => r.cca2).map(r => [r.cca2, r]));
+    const rawA = rA.status === 'fulfilled' && Array.isArray(rA.value) ? rA.value : null;
+    if (!rawA) throw (rA.reason || new Error('Primary API unavailable'));
+    const rawB = rB.status === 'fulfilled' && Array.isArray(rB.value) ? rB.value : [];
+    const extraByCode = new Map(rawB.filter(r => r.cca2).map(r => [r.cca2, r]));
     const coreByCode = new Map(CORE_COUNTRIES.map(c => [c.cca2, c]));
     const merged = rawA.filter(r => r.cca2 && r.name?.common).map(r => {
       const x = extraByCode.get(r.cca2) || {};
@@ -738,14 +769,36 @@ async function hydrateCountries() {
         note: c.note || ''
       };
     }).sort((a, b) => a.name.localeCompare(b.name));
-    if (merged.length > 100) {
-      COUNTRIES = merged;
-      if (chip) chip.textContent = `Live: ${COUNTRIES.length} countries`;
-      renderAtlasGrid();
-      if (worldTopo) drawWorldMap(document.getElementById('worldMapSvg'), false);
-      if (document.getElementById('view-games')?.classList.contains('active')) renderGame();
+    if (applyHydratedCountries(merged, `Live: ${merged.length} countries`)) {
+      try { localStorage.setItem('aa_countries_v10', JSON.stringify(merged)); } catch (_) {}
+      return;
     }
-  } catch (_) {}
+  } catch (err) {
+    // 3. Lightweight backup: REST Countries 6-field call
+    try {
+      const rawMin = await fetchJsonWithTimeout('https://restcountries.com/v3.1/all?fields=name,cca2,ccn3,capital,region,subregion', 10000);
+      if (Array.isArray(rawMin) && rawMin.length > 100) {
+        const coreByCode = new Map(CORE_COUNTRIES.map(c => [c.cca2, c]));
+        const mergedMin = rawMin.filter(r => r.cca2 && r.name?.common).map(r => {
+          const c = coreByCode.get(r.cca2) || {};
+          return {
+            cca2: r.cca2, cca3: '', ccn3: r.ccn3 || c.ccn3 || '', name: r.name.common,
+            capital: (r.capital && r.capital[0]) || c.capital || '—',
+            region: r.region || c.region || 'Other', subregion: r.subregion || c.subregion || '',
+            pop: c.pop || 0, area: c.area || 0, langs: c.langs || '—', curr: c.curr || '—',
+            borders: c.borders || [], coat: '', latlng: null, decoy: c.decoy || '', note: c.note || ''
+          };
+        }).sort((a, b) => a.name.localeCompare(b.name));
+        if (applyHydratedCountries(mergedMin, `Live: ${mergedMin.length} countries`)) {
+          try { localStorage.setItem('aa_countries_v10', JSON.stringify(mergedMin)); } catch (_) {}
+          return;
+        }
+      }
+    } catch (_) {}
+    if (chip && COUNTRIES.length <= 50) {
+      chip.textContent = `Offline core (${COUNTRIES.length}) — ${err?.message || 'API blocked'}`;
+    }
+  }
 }
 
 // === NAV ===
