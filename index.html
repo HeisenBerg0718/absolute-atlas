@@ -403,6 +403,297 @@
 }
 .t5-club-pill small { display:block; opacity:.78; font-size:11px; }
 
+
+  /* India States & UTs Directory */
+  .in-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin: 14px 0 18px;
+  }
+  .in-kpi {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .in-kpi .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .in-kpi .val { font-family: 'Bebas Neue', Impact, sans-serif; font-size: 30px; color: var(--gold); letter-spacing: 0.03em; margin-top: 2px; }
+  .in-kpi .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .in-controls {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .in-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .in-search-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .in-input, .in-select {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 13px;
+    outline: none;
+  }
+  .in-input:focus, .in-select:focus { border-color: var(--gold-border); }
+  .in-input { min-width: 220px; }
+  .in-table-wrap {
+    overflow-x: auto;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+  .in-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    min-width: 680px;
+  }
+  .in-table th {
+    text-align: left;
+    padding: 12px 14px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+  }
+  .in-table th:hover { color: var(--gold); }
+  .in-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    vertical-align: middle;
+  }
+  .in-table tr:last-child td { border-bottom: none; }
+  .in-table tr:hover td { background: rgba(245,197,24,0.04); }
+  .in-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .in-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 999px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .in-badge.state { background: rgba(16,185,129,0.14); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+  .in-badge.ut { background: rgba(56,189,248,0.14); color: #38bdf8; border: 1px solid rgba(56,189,248,0.3); }
+  .in-party {
+    display: inline-block;
+    font-size: 11px;
+    color: var(--gold);
+    background: rgba(245,197,24,0.1);
+    border: 1px solid rgba(245,197,24,0.22);
+    padding: 1px 6px;
+    border-radius: 6px;
+    margin-left: 6px;
+    white-space: nowrap;
+  }
+  .in-party.none { color: var(--muted); background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.12); }
+  .in-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .in-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 0.15s ease;
+  }
+  .in-card:hover { border-color: var(--gold-border); }
+  .in-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .in-card-title { font-weight: 700; font-size: 15px; color: var(--text); }
+  .in-card-cap { font-size: 12px; color: var(--muted); }
+  .in-card-cm { font-size: 13px; color: var(--text); }
+  .in-card-stats {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+    padding-top: 8px; margin-top: 2px;
+  }
+  .in-card-stat .lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .in-card-stat .val { font-size: 14px; font-weight: 700; color: var(--gold); font-variant-numeric: tabular-nums; }
+  .in-note { font-size: 11px; color: var(--muted); margin-top: 12px; line-height: 1.5; }
+  .in-note a { color: var(--gold); text-decoration: none; }
+  .in-note a:hover { text-decoration: underline; }
+
+
+  .in-insights {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .in-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .in-panel-title {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--gold); margin-bottom: 10px;
+  }
+  .in-panel-title .hint { font-weight: 500; color: var(--muted); text-transform: none; letter-spacing: 0; }
+  .in-bar-row {
+    display: grid; grid-template-columns: 112px 1fr 62px; align-items: center; gap: 8px;
+    margin-bottom: 7px; cursor: pointer; border-radius: 6px; padding: 2px 4px;
+  }
+  .in-bar-row:last-child { margin-bottom: 0; }
+  .in-bar-row:hover { background: rgba(255,255,255,0.04); }
+  .in-bar-name { font-size: 12px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .in-bar-track { height: 7px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+  .in-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--gold), #ff9933); }
+  .in-bar-fill.blue { background: linear-gradient(90deg, #38bdf8, #10b981); }
+  .in-bar-val { font-size: 11px; font-weight: 600; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; }
+  .in-party-cloud { display: flex; flex-wrap: wrap; gap: 6px; }
+  .in-party-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+    background: var(--panel-2); color: var(--text); border: 1px solid var(--border);
+    cursor: pointer;
+  }
+  .in-party-chip:hover { border-color: var(--gold-border); }
+  .in-party-chip.active { background: var(--gold); color: #09090b; border-color: var(--gold); }
+  .in-party-chip .cnt { font-size: 10px; padding: 1px 5px; border-radius: 999px; background: rgba(255,255,255,0.1); color: var(--muted); }
+  .in-party-chip.active .cnt { background: rgba(0,0,0,0.18); color: #09090b; }
+  .in-modal-backdrop {
+    position: fixed; inset: 0; z-index: 80;
+    background: rgba(0,0,0,0.72); backdrop-filter: blur(5px);
+    display: none; place-items: center; padding: 16px;
+  }
+  .in-modal-backdrop.open { display: grid; }
+  .in-modal {
+    width: 100%; max-width: 520px;
+    background: var(--panel); border: 1px solid var(--gold-border);
+    border-radius: 16px; padding: 20px;
+    box-shadow: 0 22px 56px rgba(0,0,0,0.6);
+  }
+  .in-modal-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+  .in-m-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+  .in-m-box .lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+  .in-m-box .val { font-size: 15px; font-weight: 700; color: var(--text); margin-top: 2px; }
+  .in-m-box .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  @media (max-width: 560px) { .in-modal-grid { grid-template-columns: 1fr; } }
+
+
+  /* World Geography Games Hub Section */
+  .wgg-grid {
+    max-width: 980px;
+    margin: 18px auto 32px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 22px;
+  }
+  .wgg-card {
+    background: #ffffff;
+    border-radius: 6px;
+    padding: 18px 18px 20px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+    border: none;
+  }
+  .wgg-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px rgba(0,0,0,0.45);
+  }
+  .wgg-banner {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    padding: 10px;
+  }
+  .wgg-banner svg {
+    width: 100%;
+    height: 100%;
+    max-height: 205px;
+    display: block;
+  }
+  .wgg-btn {
+    background: #14c6dc;
+    color: #0b2c33;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    padding: 11px 24px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #0ea3b6;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+  .wgg-card:hover .wgg-btn { background: #19d4ec; }
+  .wgg-card:active .wgg-btn { transform: translateY(1px); }
+  @media (max-width: 640px) {
+    .wgg-grid { grid-template-columns: 1fr; max-width: 420px; }
+  }
+
+
+  .wgg-sub-bar {
+    max-width: 980px;
+    margin: 14px auto 4px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .wgg-back-btn {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .wgg-back-btn:hover { border-color: var(--gold-border); }
+  .wgg-sub-title {
+    font-family: 'Bebas Neue', Impact, sans-serif;
+    font-size: 28px;
+    letter-spacing: 0.05em;
+    color: var(--gold);
+  }
+  .wgg-banner-emoji {
+    font-size: 56px;
+    line-height: 1;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,0.28));
+  }
+
+
+  #wggPlayWrap { max-width: 1120px; margin: 0 auto 30px; }
+  .wgg-toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #16161c; color: #f5c518; border: 1px solid rgba(245,197,24,0.45);
+    padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.5); z-index: 120;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+  }
+  .wgg-toast.show { opacity: 1; }
+  .wgg-card.wgg-ready .wgg-btn::after {
+    content: " ▶";
+    font-size: 11px;
+    opacity: 0.75;
+  }
+
 </style>
 </head>
 <body>
@@ -419,6 +710,8 @@
         <button class="nav-btn active" data-view="atlas">🌍 Atlas &amp; Map</button>
         <button class="nav-btn" data-view="quiz">🎯 Quizzes</button>
         <button class="nav-btn" data-view="games">🎮 Games</button>
+        <button class="nav-btn" data-view="worldgames">🌐 World Games</button>
+        <button class="nav-btn" data-view="india">🇮🇳 India States</button>
         <button class="nav-btn" data-view="deep">📚 Deep Dive</button>
         <button class="nav-btn" data-view="vault">🏆 Vault &amp; Badges</button>
       </nav>
@@ -438,7 +731,7 @@
           </div>
           <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
             <span class="chip active" id="toggleMapBtn">🗺️ Hide/Show Map</span>
-            <span class="chip" id="dataStatusChip">Loaded offline core</span>
+            <span class="chip" id="dataStatusChip">Offline: 195 countries</span>
           </div>
         </div>
 
@@ -572,6 +865,646 @@
         <div id="weakListBox" class="muted" style="margin-top:8px;"></div>
       </div>
     </section>
+
+    <section id="view-india" class="view">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;">
+        <div>
+          <h2 class="font-display" style="font-size:clamp(30px,4vw,42px);color:var(--gold);line-height:1;">🇮🇳 India States &amp; UTs Directory</h2>
+          <p class="muted" style="margin-top:4px;font-size:13px;">Population (2011 Census), current Chief Minister (2026), and total districts for all 28 States &amp; 8 Union Territories.</p>
+        </div>
+        <button class="chip" id="inJumpQuizBtn" type="button" style="cursor:pointer;">🎯 Play India Map Quiz →</button>
+      </div>
+
+      <div class="in-kpis" id="inDirKpis"></div>
+
+      <div class="in-insights">
+        <div class="in-panel">
+          <div class="in-panel-title">Most Populous (2011 Census) <span class="hint">Click to view</span></div>
+          <div id="inPopChart"></div>
+        </div>
+        <div class="in-panel">
+          <div class="in-panel-title">Most Districts (2026) <span class="hint">Click to view</span></div>
+          <div id="inDistChart"></div>
+        </div>
+        <div class="in-panel">
+          <div class="in-panel-title">Ruling Party (2026) <span class="hint">Click to filter</span></div>
+          <div class="in-party-cloud" id="inPartyCloud"></div>
+        </div>
+      </div>
+
+      <div class="in-controls">
+        <div class="in-filters" id="inDirFilters">
+          <button class="chip active" data-in-dir-filt="All" type="button">All (36)</button>
+          <button class="chip" data-in-dir-filt="State" type="button">States (28)</button>
+          <button class="chip" data-in-dir-filt="UT" type="button">Union Territories (8)</button>
+          <button class="chip" id="inClearPartyBtn" type="button" style="display:none;border-color:var(--gold-border);color:var(--gold);">✕ Party</button>
+        </div>
+        <div class="in-search-row">
+          <input class="in-input" id="inDirSearch" type="search" placeholder="Search state, capital, CM, or party..." />
+          <select class="in-select" id="inDirSort" aria-label="Sort Indian states">
+            <option value="name_asc">Name (A → Z)</option>
+            <option value="pop_desc">Population (High → Low)</option>
+            <option value="pop_asc">Population (Low → High)</option>
+            <option value="dist_desc">Districts (High → Low)</option>
+            <option value="dist_asc">Districts (Low → High)</option>
+          </select>
+          <button class="chip" id="inDirViewToggle" type="button" title="Toggle Table or Cards view">🗂️ Cards View</button>
+        </div>
+      </div>
+
+      <div class="muted" id="inDirMeta" style="font-size:12px;margin:0 2px 10px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;"></div>
+      <div id="inDirContent"></div>
+
+      <p class="in-note">
+        Sources: Chief Ministers reflect 2026 verified records (<a href="https://www.britannica.com/topic/List-of-current-Indian-chief-ministers" target="_blank" rel="noopener">Britannica</a>, <a href="https://en.wikipedia.org/wiki/Template:Current_Indian_chief_ministers" target="_blank" rel="noopener">Wikipedia</a>); district counts as of 2026 (<a href="https://en.wikipedia.org/wiki/List_of_districts_in_India" target="_blank" rel="noopener">Wikipedia</a>); population figures from the <a href="https://en.wikipedia.org/wiki/States_and_union_territories_of_India" target="_blank" rel="noopener">2011 Census of India</a>.
+      </p>
+
+      <div class="in-modal-backdrop" id="inDetailModal" role="dialog" aria-modal="true" aria-labelledby="inModalTitle">
+        <div class="in-modal">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;">
+            <div>
+              <div id="inModalBadge"></div>
+              <h3 class="font-display" id="inModalTitle" style="font-size:34px;line-height:1;color:var(--gold);margin-top:4px;"></h3>
+              <div class="muted" id="inModalCap" style="font-size:13px;margin-top:2px;"></div>
+            </div>
+            <button class="chip" id="inModalClose" type="button" aria-label="Close" style="font-size:16px;padding:4px 10px;">×</button>
+          </div>
+          <div class="in-modal-grid" id="inModalGrid"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px;">
+            <button class="chip" id="inModalPrev" type="button">← Previous</button>
+            <button class="chip" id="inModalNext" type="button">Next →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-worldgames" class="view">
+      <div class="wgg-grid">
+        <button class="wgg-card" data-wgg-region="World" type="button">
+          <div class="wgg-banner" style="background:#ff9800;"><svg viewBox="0 0 320 190" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <polygon points="18,145 78,34 134,54 190,26 248,50 302,138 242,166 184,148 128,166 72,140" fill="#002b7f"/>
+  <polygon points="78,34 134,54 128,166 72,140" fill="#0647a3"/>
+  <polygon points="190,26 248,50 242,166 184,148" fill="#0647a3"/>
+  <polygon points="134,54 190,26 184,148 128,166" fill="#001f5c"/>
+  <!-- Americas -->
+  <path d="M58,86 C64,70 78,66 86,74 C92,80 96,92 88,98 C84,102 80,104 82,110 C92,112 104,122 98,136 C94,146 86,154 80,152 C74,148 76,134 74,124 C70,114 66,104 58,98 Z" fill="#1da1f2" opacity="0.92"/>
+  <!-- Europe & Africa -->
+  <path d="M138,68 C146,58 164,58 172,66 C176,72 170,80 160,82 C152,84 140,80 138,68 Z" fill="#38b6ff" opacity="0.95"/>
+  <path d="M142,88 C154,84 170,88 176,100 C180,110 174,124 166,136 C160,146 150,146 146,134 C142,122 138,112 134,104 C132,96 136,92 142,88 Z" fill="#1da1f2" opacity="0.92"/>
+  <!-- Asia -->
+  <path d="M174,64 C194,54 228,56 246,72 C256,82 252,98 238,104 C228,108 220,118 212,116 C206,114 204,104 196,102 C188,100 178,94 174,84 C170,76 170,68 174,64 Z" fill="#38b6ff" opacity="0.95"/>
+  <!-- Australia -->
+  <path d="M236,126 C248,120 264,124 268,136 C270,146 258,152 246,148 C236,144 232,134 236,126 Z" fill="#1da1f2" opacity="0.92"/>
+</svg></div>
+          <span class="wgg-btn">World Games</span>
+        </button>
+        <button class="wgg-card" data-wgg-region="Africa" type="button">
+          <div class="wgg-banner" style="background:#ffd600;"><svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <circle cx="110" cy="100" r="88" fill="#19a3e8" stroke="#111" stroke-width="5"/>
+  <!-- Europe top edge -->
+  <path d="M62,36 C82,22 118,18 144,32 C148,40 138,52 124,52 C112,52 102,48 92,50 C82,52 72,48 62,36 Z" fill="#82c91e" stroke="#111" stroke-width="2.5"/>
+  <!-- Middle East -->
+  <path d="M136,52 C152,48 172,56 182,74 C176,84 162,90 150,86 C140,82 134,68 136,52 Z" fill="#ffd43b" stroke="#111" stroke-width="2.5"/>
+  <!-- Africa -->
+  <path d="M66,76 C84,60 116,60 132,74 C142,84 150,96 154,112 C150,126 140,140 132,158 C126,170 112,174 104,162 C98,148 96,130 92,120 C84,114 68,112 60,100 C54,90 58,82 66,76 Z" fill="#82c91e" stroke="#111" stroke-width="3"/>
+  <!-- Sahara highlight -->
+  <path d="M64,86 C80,68 114,66 130,80 C136,88 138,98 132,104 C116,110 88,112 66,104 C58,100 58,92 64,86 Z" fill="#ffd43b"/>
+  <!-- Madagascar -->
+  <path d="M158,132 C164,134 166,146 160,154 C154,152 152,140 158,132 Z" fill="#82c91e" stroke="#111" stroke-width="2.2"/>
+</svg></div>
+          <span class="wgg-btn">Africa Games</span>
+        </button>
+        <button class="wgg-card" data-wgg-region="Americas" type="button">
+          <div class="wgg-banner" style="background:#00796b;"><svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <circle cx="110" cy="100" r="88" fill="#19a3e8" stroke="#111" stroke-width="5"/>
+  <!-- North America -->
+  <path d="M62,38 C86,20 122,22 134,36 C138,44 128,58 112,66 C100,72 90,82 94,90 C84,92 74,84 68,72 C60,58 54,48 62,38 Z" fill="#82c91e" stroke="#111" stroke-width="3"/>
+  <path d="M64,54 C76,42 94,40 102,48 C96,60 80,66 68,62 Z" fill="#ffd43b"/>
+  <!-- Central America -->
+  <path d="M90,88 C100,88 110,94 114,104 C106,106 96,100 90,88 Z" fill="#82c91e" stroke="#111" stroke-width="2.5"/>
+  <!-- South America -->
+  <path d="M116,102 C136,98 162,110 166,128 C168,144 152,162 140,174 C132,180 122,174 122,162 C122,148 116,136 112,122 C108,112 110,104 116,102 Z" fill="#82c91e" stroke="#111" stroke-width="3"/>
+  <path d="M118,128 C126,138 130,156 128,170 C122,170 118,158 116,144 C114,136 114,130 118,128 Z" fill="#ffd43b"/>
+  <!-- Caribbean dots -->
+  <ellipse cx="122" cy="84" rx="8" ry="3.5" fill="#82c91e" stroke="#111" stroke-width="2"/>
+  <circle cx="136" cy="90" r="3" fill="#82c91e" stroke="#111" stroke-width="1.8"/>
+</svg></div>
+          <span class="wgg-btn">Americas Games</span>
+        </button>
+        <button class="wgg-card" data-wgg-region="Asia" type="button">
+          <div class="wgg-banner" style="background:#82c91e;"><svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <circle cx="110" cy="100" r="88" fill="#19a3e8" stroke="#111" stroke-width="5"/>
+  <!-- Main Asia landmass -->
+  <path d="M40,66 C64,28 128,20 168,48 C184,62 186,92 172,112 C164,124 152,130 144,122 C136,114 134,104 126,106 C120,118 116,136 106,140 C98,136 96,118 90,112 C82,112 72,120 62,118 C50,114 40,98 38,84 C36,76 38,70 40,66 Z" fill="#82c91e" stroke="#111" stroke-width="3"/>
+  <!-- Central Asia / China desert tone -->
+  <path d="M72,62 C102,48 144,54 158,74 C162,88 150,104 128,104 C104,104 82,94 72,80 C66,72 66,66 72,62 Z" fill="#ffd43b"/>
+  <!-- Arabian Peninsula -->
+  <path d="M44,88 C58,84 72,92 74,106 C64,114 50,110 44,98 Z" fill="#ffd43b" stroke="#111" stroke-width="2.4"/>
+  <!-- SE Asia islands -->
+  <ellipse cx="144" cy="144" rx="14" ry="6" fill="#82c91e" stroke="#111" stroke-width="2.2"/>
+  <path d="M174,80 C180,86 182,102 174,110" fill="none" stroke="#111" stroke-width="2.5" stroke-linecap="round"/>
+  <ellipse cx="176" cy="94" rx="5" ry="12" fill="#82c91e" stroke="#111" stroke-width="2"/>
+</svg></div>
+          <span class="wgg-btn">Asia Games</span>
+        </button>
+        <button class="wgg-card" data-wgg-region="Oceania" type="button">
+          <div class="wgg-banner" style="background:#00796b;"><svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <circle cx="110" cy="100" r="88" fill="#19a3e8" stroke="#111" stroke-width="5"/>
+  <!-- SE Asia edge -->
+  <path d="M42,56 C52,48 64,52 68,62 C62,72 50,74 42,66 Z" fill="#82c91e" stroke="#111" stroke-width="2.4"/>
+  <!-- Indonesia / PNG -->
+  <ellipse cx="78" cy="84" rx="14" ry="5" fill="#82c91e" stroke="#111" stroke-width="2.2"/>
+  <path d="M104,78 C118,74 134,80 140,90 C128,94 112,92 104,84 Z" fill="#82c91e" stroke="#111" stroke-width="2.4"/>
+  <!-- Australia -->
+  <path d="M74,126 C86,108 118,104 138,116 C150,124 152,144 138,156 C124,166 102,162 84,152 C72,146 68,134 74,126 Z" fill="#ffd43b" stroke="#111" stroke-width="3"/>
+  <path d="M126,116 C142,120 150,136 142,150 C134,158 122,158 120,148 C128,138 128,126 126,116 Z" fill="#82c91e"/>
+  <!-- Tasmania -->
+  <circle cx="136" cy="170" r="5" fill="#82c91e" stroke="#111" stroke-width="2"/>
+  <!-- New Zealand -->
+  <path d="M168,136 C174,142 174,154 166,160 C162,152 162,142 168,136 Z" fill="#82c91e" stroke="#111" stroke-width="2.2"/>
+  <path d="M160,164 C164,168 162,174 156,174 C154,170 156,164 160,164 Z" fill="#82c91e" stroke="#111" stroke-width="2"/>
+</svg></div>
+          <span class="wgg-btn">Australia &amp; Oceania Games</span>
+        </button>
+        <button class="wgg-card" data-wgg-region="Europe" type="button">
+          <div class="wgg-banner" style="background:#f40b18;"><svg viewBox="0 0 220 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <circle cx="110" cy="100" r="88" fill="#19a3e8" stroke="#111" stroke-width="5"/>
+  <!-- Europe -->
+  <path d="M68,48 C88,24 136,20 162,40 C172,50 174,66 160,72 C148,78 134,76 122,82 C110,88 94,88 80,82 C68,76 60,60 68,48 Z" fill="#82c91e" stroke="#111" stroke-width="3"/>
+  <path d="M98,42 C116,32 146,34 156,48 C144,58 118,58 100,52 Z" fill="#ffd43b"/>
+  <!-- UK / Ireland -->
+  <ellipse cx="64" cy="60" rx="7" ry="11" fill="#82c91e" stroke="#111" stroke-width="2.2"/>
+  <!-- North Africa below -->
+  <path d="M46,112 C76,92 128,90 154,108 C166,120 166,144 150,160 C130,174 88,176 64,160 C46,146 38,126 46,112 Z" fill="#ffd43b" stroke="#111" stroke-width="3"/>
+  <path d="M64,142 C88,136 122,140 144,158 C126,174 88,176 64,160 Z" fill="#82c91e"/>
+</svg></div>
+          <span class="wgg-btn">Europe Games</span>
+        </button>
+      </div>
+          <div id="wggWorldSub" style="display:none;">
+        <div class="wgg-sub-bar">
+          <button class="wgg-back-btn" id="wggBackToHub" type="button">← Back</button>
+          <div class="wgg-sub-title">WORLD GAMES</div>
+        </div>
+        <div class="wgg-grid">
+        <button class="wgg-card" data-wgg-world-item="WORLD COUNTRIES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#00b4d8,#0096c7);"><span class="wgg-banner-emoji">🗺️</span></div>
+          <span class="wgg-btn">WORLD COUNTRIES</span>
+        </button>
+        <button class="wgg-card" data-wgg-world-item="WORLD CAPITALS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#1e293b,#334155);"><span class="wgg-banner-emoji">⭐</span></div>
+          <span class="wgg-btn">WORLD CAPITALS</span>
+        </button>
+        <button class="wgg-card" data-wgg-world-item="WORLD FLAGS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#0284c7,#10b981);"><span class="wgg-banner-emoji">🚩</span></div>
+          <span class="wgg-btn">WORLD FLAGS</span>
+        </button>
+        <button class="wgg-card" data-wgg-world-item="CONTINENTS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#00b4d8,#0077b6);"><span class="wgg-banner-emoji">🌍</span></div>
+          <span class="wgg-btn">CONTINENTS</span>
+        </button>
+        <button class="wgg-card" data-wgg-world-item="OCEANS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#023e8a,#0096c7);"><span class="wgg-banner-emoji">🌊</span></div>
+          <span class="wgg-btn">OCEANS</span>
+        </button>
+        <button class="wgg-card" data-wgg-world-item="LATITUDE AND LONGITUDE" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#0096c7,#00b4d8);"><span class="wgg-banner-emoji">🌐</span></div>
+          <span class="wgg-btn">LATITUDE AND LONGITUDE</span>
+        </button>
+        <button class="wgg-card" data-wgg-world-item="EARTH" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#00b4d8,#0ea5e9);"><span class="wgg-banner-emoji">🌋</span></div>
+          <span class="wgg-btn">EARTH</span>
+        </button>
+        <button class="wgg-card" data-wgg-world-item="ATMOSPHERE" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#38bdf8,#0284c7);"><span class="wgg-banner-emoji">🎈</span></div>
+          <span class="wgg-btn">ATMOSPHERE</span>
+        </button>
+        <button class="wgg-card" data-wgg-world-item="THE WATER CYCLE" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#0ea5e9,#22c55e);"><span class="wgg-banner-emoji">💧</span></div>
+          <span class="wgg-btn">THE WATER CYCLE</span>
+        </button>
+        <button class="wgg-card" data-wgg-world-item="SOLAR SYSTEM" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#09090b,#1e1b4b);"><span class="wgg-banner-emoji">🪐</span></div>
+          <span class="wgg-btn">SOLAR SYSTEM</span>
+        </button>
+        <button class="wgg-card" data-wgg-world-item="BIOMES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#65a30d,#eab308);"><span class="wgg-banner-emoji">🌿</span></div>
+          <span class="wgg-btn">BIOMES</span>
+        </button>
+        <button class="wgg-card" data-wgg-world-item="CLIMATE CHANGE" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#bae6fd,#7dd3fc);"><span class="wgg-banner-emoji">🌡️</span></div>
+          <span class="wgg-btn">CLIMATE CHANGE</span>
+        </button>
+        <button class="wgg-card" data-wgg-world-item="RIVERS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#16a34a,#06b6d4);"><span class="wgg-banner-emoji">🏞️</span></div>
+          <span class="wgg-btn">RIVERS</span>
+        </button>
+        <button class="wgg-card" data-wgg-world-item="ARCHIPELAGOS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#0ea5e9,#dc2626);"><span class="wgg-banner-emoji">🏝️</span></div>
+          <span class="wgg-btn">ARCHIPELAGOS</span>
+        </button>
+        <button class="wgg-card" data-wgg-world-item="SEAS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#0f766e,#06b6d4);"><span class="wgg-banner-emoji">🌊</span></div>
+          <span class="wgg-btn">SEAS</span>
+        </button>
+        <button class="wgg-card" data-wgg-world-item="REGIONS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#e11d48,#0ea5e9);"><span class="wgg-banner-emoji">🧭</span></div>
+          <span class="wgg-btn">REGIONS</span>
+        </button>
+        <button class="wgg-card" data-wgg-world-item="LAKES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#0284c7,#ea580c);"><span class="wgg-banner-emoji">💧</span></div>
+          <span class="wgg-btn">LAKES</span>
+        </button>
+        <button class="wgg-card" data-wgg-world-item="ISLANDS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#15803d,#06b6d4);"><span class="wgg-banner-emoji">🏝️</span></div>
+          <span class="wgg-btn">ISLANDS</span>
+        </button>
+        <button class="wgg-card" data-wgg-world-item="STRAITS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#0f766e,#0284c7);"><span class="wgg-banner-emoji">⛵</span></div>
+          <span class="wgg-btn">STRAITS</span>
+        </button>
+        <button class="wgg-card" data-wgg-world-item="MOUNTAIN RANGES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#0ea5e9,#0369a1);"><span class="wgg-banner-emoji">🏔️</span></div>
+          <span class="wgg-btn">MOUNTAIN RANGES</span>
+        </button>
+        <button class="wgg-card" data-wgg-world-item="CITIES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#ea580c,#0ea5e9);"><span class="wgg-banner-emoji">🏙️</span></div>
+          <span class="wgg-btn">CITIES</span>
+        </button>
+        <button class="wgg-card" data-wgg-world-item="MOUNTAINS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#38bdf8,#475569);"><span class="wgg-banner-emoji">⛰️</span></div>
+          <span class="wgg-btn">MOUNTAINS</span>
+        </button>
+        <button class="wgg-card" data-wgg-world-item="DESERTS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#fde047,#38bdf8);"><span class="wgg-banner-emoji">🌵</span></div>
+          <span class="wgg-btn">DESERTS</span>
+        </button>
+        <button class="wgg-card" data-wgg-world-item="VOLCANOES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#0284c7,#1e3a8a);"><span class="wgg-banner-emoji">🌋</span></div>
+          <span class="wgg-btn">VOLCANOES</span>
+        </button>
+        </div>
+      </div>
+          <div id="wggAfricaSub" style="display:none;">
+        <div class="wgg-sub-bar">
+          <button class="wgg-back-btn" id="wggBackFromAfrica" type="button">← Back</button>
+          <div class="wgg-sub-title">AFRICA GAMES</div>
+        </div>
+        <div class="wgg-grid">
+        <button class="wgg-card" data-wgg-africa-item="AFRICA: COUNTRIES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#00b4d8,#0284c7);"><span class="wgg-banner-emoji">🗺️</span></div>
+          <span class="wgg-btn">AFRICA: COUNTRIES</span>
+        </button>
+        <button class="wgg-card" data-wgg-africa-item="AFRICA: CAPITALS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#f59e0b,#ef4444);"><span class="wgg-banner-emoji">⭐</span></div>
+          <span class="wgg-btn">AFRICA: CAPITALS</span>
+        </button>
+        <button class="wgg-card" data-wgg-africa-item="AFRICA: FLAGS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#10b981,#f59e0b);"><span class="wgg-banner-emoji">🚩</span></div>
+          <span class="wgg-btn">AFRICA: FLAGS</span>
+        </button>
+        <button class="wgg-card" data-wgg-africa-item="ALGERIA: PROVINCES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#00b4d8,#16a34a);"><span class="wgg-banner-emoji">🇩🇿</span></div>
+          <span class="wgg-btn">ALGERIA: PROVINCES</span>
+        </button>
+        <button class="wgg-card" data-wgg-africa-item="DR CONGO: PROVINCES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#0284c7,#dc2626);"><span class="wgg-banner-emoji">🇨🇩</span></div>
+          <span class="wgg-btn">DR CONGO: PROVINCES</span>
+        </button>
+        <button class="wgg-card" data-wgg-africa-item="EGYPT: GOVERNORATES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#00b4d8,#ea580c);"><span class="wgg-banner-emoji">🇪🇬</span></div>
+          <span class="wgg-btn">EGYPT: GOVERNORATES</span>
+        </button>
+        <button class="wgg-card" data-wgg-africa-item="ETHIOPIA: REGIONS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#16a34a,#f59e0b);"><span class="wgg-banner-emoji">🇪🇹</span></div>
+          <span class="wgg-btn">ETHIOPIA: REGIONS</span>
+        </button>
+        <button class="wgg-card" data-wgg-africa-item="NIGERIA: STATES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#00b4d8,#15803d);"><span class="wgg-banner-emoji">🇳🇬</span></div>
+          <span class="wgg-btn">NIGERIA: STATES</span>
+        </button>
+        <button class="wgg-card" data-wgg-africa-item="SOUTH AFRICA: PROVINCES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#0ea5e9,#e11d48);"><span class="wgg-banner-emoji">🇿🇦</span></div>
+          <span class="wgg-btn">SOUTH AFRICA: PROVINCES</span>
+        </button>
+        </div>
+      </div>
+          <div id="wggAmericasSub" style="display:none;">
+        <div class="wgg-sub-bar">
+          <button class="wgg-back-btn" id="wggBackFromAmericas" type="button">← Back</button>
+          <div class="wgg-sub-title">AMERICAS GAMES</div>
+        </div>
+        <div class="wgg-grid">
+        <button class="wgg-card" data-wgg-item="AMERICA: COUNTRIES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#00796b,#00b4d8);"><span class="wgg-banner-emoji">🗺️</span></div>
+          <span class="wgg-btn">AMERICA: COUNTRIES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="AMERICA: CAPITALS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#f59e0b,#ef4444);"><span class="wgg-banner-emoji">⭐</span></div>
+          <span class="wgg-btn">AMERICA: CAPITALS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="AMERICA: FLAGS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#0284c7,#10b981);"><span class="wgg-banner-emoji">🚩</span></div>
+          <span class="wgg-btn">AMERICA: FLAGS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="US STATES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#1d4ed8,#dc2626);"><span class="wgg-banner-emoji">🇺🇸</span></div>
+          <span class="wgg-btn">US STATES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="US CAPITALS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#1e3a8a,#f59e0b);"><span class="wgg-banner-emoji">🏛️</span></div>
+          <span class="wgg-btn">US CAPITALS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="US FLAGS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#dc2626,#1d4ed8);"><span class="wgg-banner-emoji">🇺🇸</span></div>
+          <span class="wgg-btn">US FLAGS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="ARGENTINA: PROVINCES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#38bdf8,#0284c7);"><span class="wgg-banner-emoji">🇦🇷</span></div>
+          <span class="wgg-btn">ARGENTINA: PROVINCES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="BRAZIL: STATES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#16a34a,#eab308);"><span class="wgg-banner-emoji">🇧🇷</span></div>
+          <span class="wgg-btn">BRAZIL: STATES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="CANADA: PROVINCES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#dc2626,#0ea5e9);"><span class="wgg-banner-emoji">🇨🇦</span></div>
+          <span class="wgg-btn">CANADA: PROVINCES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="CHILE: REGIONS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#1d4ed8,#dc2626);"><span class="wgg-banner-emoji">🇨🇱</span></div>
+          <span class="wgg-btn">CHILE: REGIONS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="COLOMBIA: DEPARTMENTS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#eab308,#1d4ed8);"><span class="wgg-banner-emoji">🇨🇴</span></div>
+          <span class="wgg-btn">COLOMBIA: DEPARTMENTS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="THE CARIBBEAN: COUNTRIES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#00b4d8,#10b981);"><span class="wgg-banner-emoji">🏝️</span></div>
+          <span class="wgg-btn">THE CARIBBEAN: COUNTRIES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="ECUADOR: PROVINCES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#eab308,#dc2626);"><span class="wgg-banner-emoji">🇪🇨</span></div>
+          <span class="wgg-btn">ECUADOR: PROVINCES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="MEXICO: STATES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#15803d,#dc2626);"><span class="wgg-banner-emoji">🇲🇽</span></div>
+          <span class="wgg-btn">MEXICO: STATES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="PERU: REGIONS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#dc2626,#0ea5e9);"><span class="wgg-banner-emoji">🇵🇪</span></div>
+          <span class="wgg-btn">PERU: REGIONS</span>
+        </button>
+        </div>
+      </div>
+      <div id="wggAsiaSub" style="display:none;">
+        <div class="wgg-sub-bar">
+          <button class="wgg-back-btn" id="wggBackFromAsia" type="button">← Back</button>
+          <div class="wgg-sub-title">ASIA GAMES</div>
+        </div>
+        <div class="wgg-grid">
+        <button class="wgg-card" data-wgg-item="ASIA: COUNTRIES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#82c91e,#00b4d8);"><span class="wgg-banner-emoji">🗺️</span></div>
+          <span class="wgg-btn">ASIA: COUNTRIES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="ASIA: CAPITALS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#f59e0b,#ef4444);"><span class="wgg-banner-emoji">⭐</span></div>
+          <span class="wgg-btn">ASIA: CAPITALS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="ASIA: FLAGS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#10b981,#f59e0b);"><span class="wgg-banner-emoji">🚩</span></div>
+          <span class="wgg-btn">ASIA: FLAGS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="CHINA: PROVINCES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#dc2626,#eab308);"><span class="wgg-banner-emoji">🇨🇳</span></div>
+          <span class="wgg-btn">CHINA: PROVINCES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="INDIA: STATES & UNION TERRITORIES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#ff9933,#138808);"><span class="wgg-banner-emoji">🇮🇳</span></div>
+          <span class="wgg-btn">INDIA: STATES & UNION TERRITORIES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="INDONESIA: PROVINCES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#dc2626,#00b4d8);"><span class="wgg-banner-emoji">🇮🇩</span></div>
+          <span class="wgg-btn">INDONESIA: PROVINCES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="ISRAEL: DISTRICTS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#0284c7,#38bdf8);"><span class="wgg-banner-emoji">🇮🇱</span></div>
+          <span class="wgg-btn">ISRAEL: DISTRICTS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="JAPAN: PREFECTURES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#dc2626,#475569);"><span class="wgg-banner-emoji">🇯🇵</span></div>
+          <span class="wgg-btn">JAPAN: PREFECTURES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="PAKISTAN: PROVINCES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#15803d,#0f766e);"><span class="wgg-banner-emoji">🇵🇰</span></div>
+          <span class="wgg-btn">PAKISTAN: PROVINCES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="PHILIPPINES: REGIONS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#1d4ed8,#eab308);"><span class="wgg-banner-emoji">🇵🇭</span></div>
+          <span class="wgg-btn">PHILIPPINES: REGIONS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="SAUDI ARABIA: EMIRATES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#15803d,#0284c7);"><span class="wgg-banner-emoji">🇸🇦</span></div>
+          <span class="wgg-btn">SAUDI ARABIA: EMIRATES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="SOUTH KOREA: PROVINCES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#1d4ed8,#dc2626);"><span class="wgg-banner-emoji">🇰🇷</span></div>
+          <span class="wgg-btn">SOUTH KOREA: PROVINCES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="TURKEY: PROVINCES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#dc2626,#0ea5e9);"><span class="wgg-banner-emoji">🇹🇷</span></div>
+          <span class="wgg-btn">TURKEY: PROVINCES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="VIETNAM: PROVINCES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#dc2626,#eab308);"><span class="wgg-banner-emoji">🇻🇳</span></div>
+          <span class="wgg-btn">VIETNAM: PROVINCES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="UNITED ARAB EMIRATES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#15803d,#dc2626);"><span class="wgg-banner-emoji">🇦🇪</span></div>
+          <span class="wgg-btn">UNITED ARAB EMIRATES</span>
+        </button>
+        </div>
+      </div>
+      <div id="wggOceaniaSub" style="display:none;">
+        <div class="wgg-sub-bar">
+          <button class="wgg-back-btn" id="wggBackFromOceania" type="button">← Back</button>
+          <div class="wgg-sub-title">AUSTRALIA & OCEANIA GAMES</div>
+        </div>
+        <div class="wgg-grid">
+        <button class="wgg-card" data-wgg-item="OCEANIA: COUNTRIES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#00796b,#00b4d8);"><span class="wgg-banner-emoji">🗺️</span></div>
+          <span class="wgg-btn">OCEANIA: COUNTRIES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="OCEANIA: CAPITALS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#f59e0b,#ef4444);"><span class="wgg-banner-emoji">⭐</span></div>
+          <span class="wgg-btn">OCEANIA: CAPITALS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="OCEANIA: FLAGS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#0284c7,#10b981);"><span class="wgg-banner-emoji">🚩</span></div>
+          <span class="wgg-btn">OCEANIA: FLAGS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="AUSTRALIA: STATES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#1d4ed8,#eab308);"><span class="wgg-banner-emoji">🇦🇺</span></div>
+          <span class="wgg-btn">AUSTRALIA: STATES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="NEW ZEALAND GAMES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#0f766e,#1d4ed8);"><span class="wgg-banner-emoji">🇳🇿</span></div>
+          <span class="wgg-btn">NEW ZEALAND GAMES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="HAWAII: ISLANDS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#00b4d8,#16a34a);"><span class="wgg-banner-emoji">🏝️</span></div>
+          <span class="wgg-btn">HAWAII: ISLANDS</span>
+        </button>
+        </div>
+      </div>
+      <div id="wggEuropeSub" style="display:none;">
+        <div class="wgg-sub-bar">
+          <button class="wgg-back-btn" id="wggBackFromEurope" type="button">← Back</button>
+          <div class="wgg-sub-title">EUROPE GAMES</div>
+        </div>
+        <div class="wgg-grid">
+        <button class="wgg-card" data-wgg-item="EUROPE: COUNTRIES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#f40b18,#00b4d8);"><span class="wgg-banner-emoji">🗺️</span></div>
+          <span class="wgg-btn">EUROPE: COUNTRIES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="EUROPE: CAPITALS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#f59e0b,#ef4444);"><span class="wgg-banner-emoji">⭐</span></div>
+          <span class="wgg-btn">EUROPE: CAPITALS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="EUROPE: FLAGS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#1d4ed8,#eab308);"><span class="wgg-banner-emoji">🚩</span></div>
+          <span class="wgg-btn">EUROPE: FLAGS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="AUSTRIA: STATES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#dc2626,#475569);"><span class="wgg-banner-emoji">🇦🇹</span></div>
+          <span class="wgg-btn">AUSTRIA: STATES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="BELARUS: REGIONS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#dc2626,#15803d);"><span class="wgg-banner-emoji">🇧🇾</span></div>
+          <span class="wgg-btn">BELARUS: REGIONS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="BELGIUM: PROVINCES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#1e293b,#eab308);"><span class="wgg-banner-emoji">🇧🇪</span></div>
+          <span class="wgg-btn">BELGIUM: PROVINCES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="BOSNIA AND HERZEGOVINA" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#1d4ed8,#eab308);"><span class="wgg-banner-emoji">🇧🇦</span></div>
+          <span class="wgg-btn">BOSNIA AND HERZEGOVINA</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="BULGARIA: PROVINCES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#15803d,#dc2626);"><span class="wgg-banner-emoji">🇧🇬</span></div>
+          <span class="wgg-btn">BULGARIA: PROVINCES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="CROATIA: COUNTIES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#dc2626,#1d4ed8);"><span class="wgg-banner-emoji">🇭🇷</span></div>
+          <span class="wgg-btn">CROATIA: COUNTIES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="CYPRUS: DISTRICTS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#ea580c,#00b4d8);"><span class="wgg-banner-emoji">🇨🇾</span></div>
+          <span class="wgg-btn">CYPRUS: DISTRICTS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="CZECH REPUBLIC: REGIONS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#1d4ed8,#dc2626);"><span class="wgg-banner-emoji">🇨🇿</span></div>
+          <span class="wgg-btn">CZECH REPUBLIC: REGIONS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="DENMARK: ISLANDS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#dc2626,#0284c7);"><span class="wgg-banner-emoji">🇩🇰</span></div>
+          <span class="wgg-btn">DENMARK: ISLANDS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="FINLAND: REGIONS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#0284c7,#1d4ed8);"><span class="wgg-banner-emoji">🇫🇮</span></div>
+          <span class="wgg-btn">FINLAND: REGIONS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="FRANCE: REGIONS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#1d4ed8,#dc2626);"><span class="wgg-banner-emoji">🇫🇷</span></div>
+          <span class="wgg-btn">FRANCE: REGIONS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="GERMANY: STATES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#1e293b,#eab308);"><span class="wgg-banner-emoji">🇩🇪</span></div>
+          <span class="wgg-btn">GERMANY: STATES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="GREECE: REGIONS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#0284c7,#38bdf8);"><span class="wgg-banner-emoji">🇬🇷</span></div>
+          <span class="wgg-btn">GREECE: REGIONS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="HUNGARY: COUNTIES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#dc2626,#15803d);"><span class="wgg-banner-emoji">🇭🇺</span></div>
+          <span class="wgg-btn">HUNGARY: COUNTIES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="IRELAND: COUNTIES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#16a34a,#ea580c);"><span class="wgg-banner-emoji">🇮🇪</span></div>
+          <span class="wgg-btn">IRELAND: COUNTIES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="ITALY: REGIONS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#16a34a,#dc2626);"><span class="wgg-banner-emoji">🇮🇹</span></div>
+          <span class="wgg-btn">ITALY: REGIONS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="LUXEMBOURG: CANTONS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#dc2626,#38bdf8);"><span class="wgg-banner-emoji">🇱🇺</span></div>
+          <span class="wgg-btn">LUXEMBOURG: CANTONS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="THE NETHERLANDS: PROVINCES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#dc2626,#1d4ed8);"><span class="wgg-banner-emoji">🇳🇱</span></div>
+          <span class="wgg-btn">THE NETHERLANDS: PROVINCES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="NORWAY: COUNTIES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#dc2626,#1e3a8a);"><span class="wgg-banner-emoji">🇳🇴</span></div>
+          <span class="wgg-btn">NORWAY: COUNTIES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="POLAND: VOIVODESHIPS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#dc2626,#475569);"><span class="wgg-banner-emoji">🇵🇱</span></div>
+          <span class="wgg-btn">POLAND: VOIVODESHIPS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="PORTUGAL: DISTRICTS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#15803d,#dc2626);"><span class="wgg-banner-emoji">🇵🇹</span></div>
+          <span class="wgg-btn">PORTUGAL: DISTRICTS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="ROMANIA: COUNTIES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#1d4ed8,#eab308);"><span class="wgg-banner-emoji">🇷🇴</span></div>
+          <span class="wgg-btn">ROMANIA: COUNTIES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="RUSSIA: FEDERAL SUBJECTS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#1d4ed8,#dc2626);"><span class="wgg-banner-emoji">🇷🇺</span></div>
+          <span class="wgg-btn">RUSSIA: FEDERAL SUBJECTS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="SERBIA: REGIONS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#dc2626,#1d4ed8);"><span class="wgg-banner-emoji">🇷🇸</span></div>
+          <span class="wgg-btn">SERBIA: REGIONS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="SLOVAKIA: DISTRICTS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#1d4ed8,#dc2626);"><span class="wgg-banner-emoji">🇸🇰</span></div>
+          <span class="wgg-btn">SLOVAKIA: DISTRICTS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="SPAIN: COMMUNITIES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#dc2626,#eab308);"><span class="wgg-banner-emoji">🇪🇸</span></div>
+          <span class="wgg-btn">SPAIN: COMMUNITIES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="SWEDEN: COUNTIES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#0284c7,#eab308);"><span class="wgg-banner-emoji">🇸🇪</span></div>
+          <span class="wgg-btn">SWEDEN: COUNTIES</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="SWITZERLAND: CANTONS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#dc2626,#0ea5e9);"><span class="wgg-banner-emoji">🇨🇭</span></div>
+          <span class="wgg-btn">SWITZERLAND: CANTONS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="UKRAINE: OBLASTS" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#0284c7,#eab308);"><span class="wgg-banner-emoji">🇺🇦</span></div>
+          <span class="wgg-btn">UKRAINE: OBLASTS</span>
+        </button>
+        <button class="wgg-card" data-wgg-item="UK GAMES" type="button">
+          <div class="wgg-banner" style="background:linear-gradient(135deg,#1e3a8a,#dc2626);"><span class="wgg-banner-emoji">🇬🇧</span></div>
+          <span class="wgg-btn">UK GAMES</span>
+        </button>
+        </div>
+      </div>
+          <div id="wggPlayWrap" style="display:none;">
+        <div class="wgg-sub-bar" style="max-width:1120px;">
+          <button class="wgg-back-btn" id="wggBackFromPlay" type="button">← Back</button>
+          <div class="wgg-sub-title" id="wggPlayTitle">PLAY</div>
+        </div>
+        <div id="wggGameStage" class="card" style="padding:18px;margin-top:10px;"></div>
+      </div>
+    </section>
   </main>
 
   <!-- Country Deep-Dive Modal -->
@@ -695,7 +1628,19 @@ function fmtNum(n) {
   return String(n);
 }
 
-let COUNTRIES = CORE_COUNTRIES.slice();
+const WORLD_195_SEED = [["AF","Afghanistan","Kabul","Asia","Southern Asia"],["AM","Armenia","Yerevan","Asia","Western Asia"],["AZ","Azerbaijan","Baku","Asia","Western Asia"],["BH","Bahrain","Manama","Asia","Western Asia"],["BD","Bangladesh","Dhaka","Asia","Southern Asia"],["BT","Bhutan","Thimphu","Asia","Southern Asia"],["BN","Brunei","Bandar Seri Begawan","Asia","South-Eastern Asia"],["KH","Cambodia","Phnom Penh","Asia","South-Eastern Asia"],["CN","China","Beijing","Asia","Eastern Asia"],["CY","Cyprus","Nicosia","Asia","Western Asia"],["GE","Georgia","Tbilisi","Asia","Western Asia"],["IN","India","New Delhi","Asia","Southern Asia"],["ID","Indonesia","Jakarta","Asia","South-Eastern Asia"],["IR","Iran","Tehran","Asia","Southern Asia"],["IQ","Iraq","Baghdad","Asia","Western Asia"],["IL","Israel","Jerusalem","Asia","Western Asia"],["JP","Japan","Tokyo","Asia","Eastern Asia"],["JO","Jordan","Amman","Asia","Western Asia"],["KZ","Kazakhstan","Astana","Asia","Central Asia"],["KW","Kuwait","Kuwait City","Asia","Western Asia"],["KG","Kyrgyzstan","Bishkek","Asia","Central Asia"],["LA","Laos","Vientiane","Asia","South-Eastern Asia"],["LB","Lebanon","Beirut","Asia","Western Asia"],["MY","Malaysia","Kuala Lumpur","Asia","South-Eastern Asia"],["MV","Maldives","Malé","Asia","Southern Asia"],["MN","Mongolia","Ulaanbaatar","Asia","Eastern Asia"],["MM","Myanmar","Naypyidaw","Asia","South-Eastern Asia"],["NP","Nepal","Kathmandu","Asia","Southern Asia"],["KP","North Korea","Pyongyang","Asia","Eastern Asia"],["OM","Oman","Muscat","Asia","Western Asia"],["PK","Pakistan","Islamabad","Asia","Southern Asia"],["PS","Palestine","Ramallah","Asia","Western Asia"],["PH","Philippines","Manila","Asia","South-Eastern Asia"],["QA","Qatar","Doha","Asia","Western Asia"],["SA","Saudi Arabia","Riyadh","Asia","Western Asia"],["SG","Singapore","Singapore","Asia","South-Eastern Asia"],["KR","South Korea","Seoul","Asia","Eastern Asia"],["LK","Sri Lanka","Sri Jayawardenepura Kotte","Asia","Southern Asia"],["SY","Syria","Damascus","Asia","Western Asia"],["TJ","Tajikistan","Dushanbe","Asia","Central Asia"],["TH","Thailand","Bangkok","Asia","South-Eastern Asia"],["TL","Timor-Leste","Dili","Asia","South-Eastern Asia"],["TR","Turkey","Ankara","Asia","Western Asia"],["TM","Turkmenistan","Ashgabat","Asia","Central Asia"],["AE","United Arab Emirates","Abu Dhabi","Asia","Western Asia"],["UZ","Uzbekistan","Tashkent","Asia","Central Asia"],["VN","Vietnam","Hanoi","Asia","South-Eastern Asia"],["YE","Yemen","Sanaa","Asia","Western Asia"],["AL","Albania","Tirana","Europe","Southeast Europe"],["AD","Andorra","Andorra la Vella","Europe","Southern Europe"],["AT","Austria","Vienna","Europe","Central Europe"],["BY","Belarus","Minsk","Europe","Eastern Europe"],["BE","Belgium","Brussels","Europe","Western Europe"],["BA","Bosnia and Herzegovina","Sarajevo","Europe","Southeast Europe"],["BG","Bulgaria","Sofia","Europe","Southeast Europe"],["HR","Croatia","Zagreb","Europe","Southeast Europe"],["CZ","Czechia","Prague","Europe","Central Europe"],["DK","Denmark","Copenhagen","Europe","Northern Europe"],["EE","Estonia","Tallinn","Europe","Northern Europe"],["FI","Finland","Helsinki","Europe","Northern Europe"],["FR","France","Paris","Europe","Western Europe"],["DE","Germany","Berlin","Europe","Western Europe"],["GR","Greece","Athens","Europe","Southern Europe"],["HU","Hungary","Budapest","Europe","Central Europe"],["IS","Iceland","Reykjavik","Europe","Northern Europe"],["IE","Ireland","Dublin","Europe","Northern Europe"],["IT","Italy","Rome","Europe","Southern Europe"],["LV","Latvia","Riga","Europe","Northern Europe"],["LI","Liechtenstein","Vaduz","Europe","Western Europe"],["LT","Lithuania","Vilnius","Europe","Northern Europe"],["LU","Luxembourg","Luxembourg","Europe","Western Europe"],["MT","Malta","Valletta","Europe","Southern Europe"],["MD","Moldova","Chișinău","Europe","Eastern Europe"],["MC","Monaco","Monaco","Europe","Western Europe"],["ME","Montenegro","Podgorica","Europe","Southeast Europe"],["NL","Netherlands","Amsterdam","Europe","Western Europe"],["MK","North Macedonia","Skopje","Europe","Southeast Europe"],["NO","Norway","Oslo","Europe","Northern Europe"],["PL","Poland","Warsaw","Europe","Central Europe"],["PT","Portugal","Lisbon","Europe","Southern Europe"],["RO","Romania","Bucharest","Europe","Southeast Europe"],["RU","Russia","Moscow","Europe","Eastern Europe"],["SM","San Marino","San Marino","Europe","Southern Europe"],["RS","Serbia","Belgrade","Europe","Southeast Europe"],["SK","Slovakia","Bratislava","Europe","Central Europe"],["SI","Slovenia","Ljubljana","Europe","Central Europe"],["ES","Spain","Madrid","Europe","Southern Europe"],["SE","Sweden","Stockholm","Europe","Northern Europe"],["CH","Switzerland","Bern","Europe","Western Europe"],["UA","Ukraine","Kyiv","Europe","Eastern Europe"],["GB","United Kingdom","London","Europe","Northern Europe"],["VA","Vatican City","Vatican City","Europe","Southern Europe"],["DZ","Algeria","Algiers","Africa","Northern Africa"],["AO","Angola","Luanda","Africa","Middle Africa"],["BJ","Benin","Porto-Novo","Africa","Western Africa"],["BW","Botswana","Gaborone","Africa","Southern Africa"],["BF","Burkina Faso","Ouagadougou","Africa","Western Africa"],["BI","Burundi","Gitega","Africa","Eastern Africa"],["CV","Cabo Verde","Praia","Africa","Western Africa"],["CM","Cameroon","Yaoundé","Africa","Middle Africa"],["CF","Central African Republic","Bangui","Africa","Middle Africa"],["TD","Chad","N'Djamena","Africa","Middle Africa"],["KM","Comoros","Moroni","Africa","Eastern Africa"],["CG","Republic of the Congo","Brazzaville","Africa","Middle Africa"],["CD","DR Congo","Kinshasa","Africa","Middle Africa"],["CI","Ivory Coast","Yamoussoukro","Africa","Western Africa"],["DJ","Djibouti","Djibouti","Africa","Eastern Africa"],["EG","Egypt","Cairo","Africa","Northern Africa"],["GQ","Equatorial Guinea","Malabo","Africa","Middle Africa"],["ER","Eritrea","Asmara","Africa","Eastern Africa"],["SZ","Eswatini","Mbabane","Africa","Southern Africa"],["ET","Ethiopia","Addis Ababa","Africa","Eastern Africa"],["GA","Gabon","Libreville","Africa","Middle Africa"],["GM","Gambia","Banjul","Africa","Western Africa"],["GH","Ghana","Accra","Africa","Western Africa"],["GN","Guinea","Conakry","Africa","Western Africa"],["GW","Guinea-Bissau","Bissau","Africa","Western Africa"],["KE","Kenya","Nairobi","Africa","Eastern Africa"],["LS","Lesotho","Maseru","Africa","Southern Africa"],["LR","Liberia","Monrovia","Africa","Western Africa"],["LY","Libya","Tripoli","Africa","Northern Africa"],["MG","Madagascar","Antananarivo","Africa","Eastern Africa"],["MW","Malawi","Lilongwe","Africa","Eastern Africa"],["ML","Mali","Bamako","Africa","Western Africa"],["MR","Mauritania","Nouakchott","Africa","Western Africa"],["MU","Mauritius","Port Louis","Africa","Eastern Africa"],["MA","Morocco","Rabat","Africa","Northern Africa"],["MZ","Mozambique","Maputo","Africa","Eastern Africa"],["NA","Namibia","Windhoek","Africa","Southern Africa"],["NE","Niger","Niamey","Africa","Western Africa"],["NG","Nigeria","Abuja","Africa","Western Africa"],["RW","Rwanda","Kigali","Africa","Eastern Africa"],["ST","São Tomé and Príncipe","São Tomé","Africa","Middle Africa"],["SN","Senegal","Dakar","Africa","Western Africa"],["SC","Seychelles","Victoria","Africa","Eastern Africa"],["SL","Sierra Leone","Freetown","Africa","Western Africa"],["SO","Somalia","Mogadishu","Africa","Eastern Africa"],["ZA","South Africa","Pretoria","Africa","Southern Africa"],["SS","South Sudan","Juba","Africa","Eastern Africa"],["SD","Sudan","Khartoum","Africa","Northern Africa"],["TZ","Tanzania","Dodoma","Africa","Eastern Africa"],["TG","Togo","Lomé","Africa","Western Africa"],["TN","Tunisia","Tunis","Africa","Northern Africa"],["UG","Uganda","Kampala","Africa","Eastern Africa"],["ZM","Zambia","Lusaka","Africa","Eastern Africa"],["ZW","Zimbabwe","Harare","Africa","Eastern Africa"],["AG","Antigua and Barbuda","Saint John's","Americas","Caribbean"],["BS","Bahamas","Nassau","Americas","Caribbean"],["BB","Barbados","Bridgetown","Americas","Caribbean"],["BZ","Belize","Belmopan","Americas","Central America"],["CA","Canada","Ottawa","Americas","North America"],["CR","Costa Rica","San José","Americas","Central America"],["CU","Cuba","Havana","Americas","Caribbean"],["DM","Dominica","Roseau","Americas","Caribbean"],["DO","Dominican Republic","Santo Domingo","Americas","Caribbean"],["SV","El Salvador","San Salvador","Americas","Central America"],["GD","Grenada","St. George's","Americas","Caribbean"],["GT","Guatemala","Guatemala City","Americas","Central America"],["HT","Haiti","Port-au-Prince","Americas","Caribbean"],["HN","Honduras","Tegucigalpa","Americas","Central America"],["JM","Jamaica","Kingston","Americas","Caribbean"],["MX","Mexico","Mexico City","Americas","North America"],["NI","Nicaragua","Managua","Americas","Central America"],["PA","Panama","Panama City","Americas","Central America"],["KN","Saint Kitts and Nevis","Basseterre","Americas","Caribbean"],["LC","Saint Lucia","Castries","Americas","Caribbean"],["VC","Saint Vincent and the Grenadines","Kingstown","Americas","Caribbean"],["TT","Trinidad and Tobago","Port of Spain","Americas","Caribbean"],["US","United States","Washington, D.C.","Americas","North America"],["AR","Argentina","Buenos Aires","Americas","South America"],["BO","Bolivia","Sucre","Americas","South America"],["BR","Brazil","Brasília","Americas","South America"],["CL","Chile","Santiago","Americas","South America"],["CO","Colombia","Bogotá","Americas","South America"],["EC","Ecuador","Quito","Americas","South America"],["GY","Guyana","Georgetown","Americas","South America"],["PY","Paraguay","Asunción","Americas","South America"],["PE","Peru","Lima","Americas","South America"],["SR","Suriname","Paramaribo","Americas","South America"],["UY","Uruguay","Montevideo","Americas","South America"],["VE","Venezuela","Caracas","Americas","South America"],["AU","Australia","Canberra","Oceania","Australia and New Zealand"],["FJ","Fiji","Suva","Oceania","Melanesia"],["KI","Kiribati","Tarawa","Oceania","Micronesia"],["MH","Marshall Islands","Majuro","Oceania","Micronesia"],["FM","Micronesia","Palikir","Oceania","Micronesia"],["NR","Nauru","Yaren","Oceania","Micronesia"],["NZ","New Zealand","Wellington","Oceania","Australia and New Zealand"],["PW","Palau","Ngerulmud","Oceania","Micronesia"],["PG","Papua New Guinea","Port Moresby","Oceania","Melanesia"],["WS","Samoa","Apia","Oceania","Polynesia"],["SB","Solomon Islands","Honiara","Oceania","Melanesia"],["TO","Tonga","Nuku'alofa","Oceania","Polynesia"],["TV","Tuvalu","Funafuti","Oceania","Polynesia"],["VU","Vanuatu","Port Vila","Oceania","Melanesia"]];
+let COUNTRIES = (() => {
+  const byCode = new Map(CORE_COUNTRIES.map(c => [c.cca2, c]));
+  for (const [cca2, name, capital, region, subregion] of WORLD_195_SEED) {
+    if (!byCode.has(cca2)) {
+      byCode.set(cca2, {
+        cca2, cca3: '', ccn3: '', name, capital, region, subregion,
+        pop: 0, area: 0, langs: '—', curr: '—', borders: [], decoy: '', note: ''
+      });
+    }
+  }
+  return Array.from(byCode.values()).sort((a, b) => a.name.localeCompare(b.name));
+})();
 let activeRegion = 'All';
 let activeQMode = 'capitals';
 let activeGame = 'farflung';
@@ -813,6 +1758,7 @@ function switchView(v) {
   if (v === 'games') renderGame();
   if (v === 'vault') renderVault();
   if (v === 'deep') renderDeepDive();
+  if (v === 'india') renderIndiaDirectory();
 }
 
 // === 1. WORLD ATLAS ===
@@ -2387,44 +3333,44 @@ function runCapitalsMapQuiz(stage) {
 
 // === INDIA: 28 STATES & 8 UNION TERRITORIES MAP QUIZ ===
 const INDIA_STATES_DATA = [
-  // 28 States
-  { id:'in_ap', kind:'State', name:'Andhra Pradesh', cap:'Amaravati', lat:15.91, lon:79.74 },
-  { id:'in_ar', kind:'State', name:'Arunachal Pradesh', cap:'Itanagar', lat:28.22, lon:94.73 },
-  { id:'in_as', kind:'State', name:'Assam', cap:'Dispur', lat:26.20, lon:92.94 },
-  { id:'in_br', kind:'State', name:'Bihar', cap:'Patna', lat:25.10, lon:85.31 },
-  { id:'in_cg', kind:'State', name:'Chhattisgarh', cap:'Raipur', lat:21.28, lon:81.87 },
-  { id:'in_ga', kind:'State', name:'Goa', cap:'Panaji', lat:15.30, lon:74.12 },
-  { id:'in_gj', kind:'State', name:'Gujarat', cap:'Gandhinagar', lat:22.26, lon:71.19 },
-  { id:'in_hr', kind:'State', name:'Haryana', cap:'Chandigarh', lat:29.06, lon:76.09 },
-  { id:'in_hp', kind:'State', name:'Himachal Pradesh', cap:'Shimla', lat:31.10, lon:77.17 },
-  { id:'in_jh', kind:'State', name:'Jharkhand', cap:'Ranchi', lat:23.61, lon:85.28 },
-  { id:'in_ka', kind:'State', name:'Karnataka', cap:'Bengaluru', lat:15.32, lon:75.71 },
-  { id:'in_kl', kind:'State', name:'Kerala', cap:'Thiruvananthapuram', lat:10.85, lon:76.27 },
-  { id:'in_mp', kind:'State', name:'Madhya Pradesh', cap:'Bhopal', lat:22.97, lon:78.66 },
-  { id:'in_mh', kind:'State', name:'Maharashtra', cap:'Mumbai', lat:19.75, lon:75.71 },
-  { id:'in_mn', kind:'State', name:'Manipur', cap:'Imphal', lat:24.66, lon:93.91 },
-  { id:'in_ml', kind:'State', name:'Meghalaya', cap:'Shillong', lat:25.47, lon:91.37 },
-  { id:'in_mz', kind:'State', name:'Mizoram', cap:'Aizawl', lat:23.16, lon:92.94 },
-  { id:'in_nl', kind:'State', name:'Nagaland', cap:'Kohima', lat:26.16, lon:94.56 },
-  { id:'in_od', kind:'State', name:'Odisha', cap:'Bhubaneswar', lat:20.95, lon:85.10 },
-  { id:'in_pb', kind:'State', name:'Punjab', cap:'Chandigarh', lat:31.15, lon:75.34 },
-  { id:'in_rj', kind:'State', name:'Rajasthan', cap:'Jaipur', lat:27.02, lon:74.22 },
-  { id:'in_sk', kind:'State', name:'Sikkim', cap:'Gangtok', lat:27.53, lon:88.51 },
-  { id:'in_tn', kind:'State', name:'Tamil Nadu', cap:'Chennai', lat:11.13, lon:78.66 },
-  { id:'in_ts', kind:'State', name:'Telangana', cap:'Hyderabad', lat:18.11, lon:79.02 },
-  { id:'in_tr', kind:'State', name:'Tripura', cap:'Agartala', lat:23.94, lon:91.99 },
-  { id:'in_up', kind:'State', name:'Uttar Pradesh', cap:'Lucknow', lat:26.85, lon:80.95 },
-  { id:'in_uk', kind:'State', name:'Uttarakhand', cap:'Dehradun', lat:30.07, lon:79.02 },
-  { id:'in_wb', kind:'State', name:'West Bengal', cap:'Kolkata', lat:22.99, lon:87.86 },
+  // 28 States (CM & Districts: 2026; Population: 2011 Census)
+  { id:'in_ap', kind:'State', name:'Andhra Pradesh', cap:'Amaravati', lat:15.91, lon:79.74, pop:49577103, cm:'N. Chandrababu Naidu', party:'TDP', districts:28 },
+  { id:'in_ar', kind:'State', name:'Arunachal Pradesh', cap:'Itanagar', lat:28.22, lon:94.73, pop:1383727, cm:'Pema Khandu', party:'BJP', districts:27 },
+  { id:'in_as', kind:'State', name:'Assam', cap:'Dispur', lat:26.20, lon:92.94, pop:31205576, cm:'Himanta Biswa Sarma', party:'BJP', districts:35 },
+  { id:'in_br', kind:'State', name:'Bihar', cap:'Patna', lat:25.10, lon:85.31, pop:104099452, cm:'Samrat Choudhary', party:'BJP', districts:38 },
+  { id:'in_cg', kind:'State', name:'Chhattisgarh', cap:'Raipur', lat:21.28, lon:81.87, pop:25545198, cm:'Vishnu Deo Sai', party:'BJP', districts:33 },
+  { id:'in_ga', kind:'State', name:'Goa', cap:'Panaji', lat:15.30, lon:74.12, pop:1458545, cm:'Pramod Sawant', party:'BJP', districts:3 },
+  { id:'in_gj', kind:'State', name:'Gujarat', cap:'Gandhinagar', lat:22.26, lon:71.19, pop:60439692, cm:'Bhupendra Patel', party:'BJP', districts:34 },
+  { id:'in_hr', kind:'State', name:'Haryana', cap:'Chandigarh', lat:29.06, lon:76.09, pop:25351462, cm:'Nayab Singh Saini', party:'BJP', districts:23 },
+  { id:'in_hp', kind:'State', name:'Himachal Pradesh', cap:'Shimla', lat:31.10, lon:77.17, pop:6864602, cm:'Sukhvinder Singh Sukhu', party:'INC', districts:12 },
+  { id:'in_jh', kind:'State', name:'Jharkhand', cap:'Ranchi', lat:23.61, lon:85.28, pop:32988134, cm:'Hemant Soren', party:'JMM', districts:24 },
+  { id:'in_ka', kind:'State', name:'Karnataka', cap:'Bengaluru', lat:15.32, lon:75.71, pop:61095297, cm:'D. K. Shivakumar', party:'INC', districts:31 },
+  { id:'in_kl', kind:'State', name:'Kerala', cap:'Thiruvananthapuram', lat:10.85, lon:76.27, pop:33406061, cm:'V. D. Satheesan', party:'INC', districts:14 },
+  { id:'in_mp', kind:'State', name:'Madhya Pradesh', cap:'Bhopal', lat:22.97, lon:78.66, pop:72626809, cm:'Mohan Yadav', party:'BJP', districts:55 },
+  { id:'in_mh', kind:'State', name:'Maharashtra', cap:'Mumbai', lat:19.75, lon:75.71, pop:112374333, cm:'Devendra Fadnavis', party:'BJP', districts:36 },
+  { id:'in_mn', kind:'State', name:'Manipur', cap:'Imphal', lat:24.66, lon:93.91, pop:2570390, cm:'Yumnam Khemchand Singh', party:'BJP', districts:16 },
+  { id:'in_ml', kind:'State', name:'Meghalaya', cap:'Shillong', lat:25.47, lon:91.37, pop:2966889, cm:'Conrad Sangma', party:'NPP', districts:12 },
+  { id:'in_mz', kind:'State', name:'Mizoram', cap:'Aizawl', lat:23.16, lon:92.94, pop:1097206, cm:'Lalduhoma', party:'ZPM', districts:11 },
+  { id:'in_nl', kind:'State', name:'Nagaland', cap:'Kohima', lat:26.16, lon:94.56, pop:1978502, cm:'Neiphiu Rio', party:'NDPP / NPF', districts:17 },
+  { id:'in_od', kind:'State', name:'Odisha', cap:'Bhubaneswar', lat:20.95, lon:85.10, pop:41974218, cm:'Mohan Charan Majhi', party:'BJP', districts:30 },
+  { id:'in_pb', kind:'State', name:'Punjab', cap:'Chandigarh', lat:31.15, lon:75.34, pop:27743338, cm:'Bhagwant Mann', party:'AAP', districts:23 },
+  { id:'in_rj', kind:'State', name:'Rajasthan', cap:'Jaipur', lat:27.02, lon:74.22, pop:68548437, cm:'Bhajan Lal Sharma', party:'BJP', districts:41 },
+  { id:'in_sk', kind:'State', name:'Sikkim', cap:'Gangtok', lat:27.53, lon:88.51, pop:610577, cm:'Prem Singh Tamang', party:'SKM', districts:6 },
+  { id:'in_tn', kind:'State', name:'Tamil Nadu', cap:'Chennai', lat:11.13, lon:78.66, pop:72147030, cm:'C. Joseph Vijay', party:'TVK', districts:38 },
+  { id:'in_ts', kind:'State', name:'Telangana', cap:'Hyderabad', lat:18.11, lon:79.02, pop:35003674, cm:'A. Revanth Reddy', party:'INC', districts:33 },
+  { id:'in_tr', kind:'State', name:'Tripura', cap:'Agartala', lat:23.94, lon:91.99, pop:3673917, cm:'Manik Saha', party:'BJP', districts:8 },
+  { id:'in_up', kind:'State', name:'Uttar Pradesh', cap:'Lucknow', lat:26.85, lon:80.95, pop:199812341, cm:'Yogi Adityanath', party:'BJP', districts:75 },
+  { id:'in_uk', kind:'State', name:'Uttarakhand', cap:'Dehradun', lat:30.07, lon:79.02, pop:10086292, cm:'Pushkar Singh Dhami', party:'BJP', districts:13 },
+  { id:'in_wb', kind:'State', name:'West Bengal', cap:'Kolkata', lat:22.99, lon:87.86, pop:91276115, cm:'Suvendu Adhikari', party:'BJP', districts:27 },
   // 8 Union Territories
-  { id:'ut_an', kind:'UT', name:'Andaman & Nicobar Islands', cap:'Sri Vijaya Puram', lat:11.74, lon:92.66 },
-  { id:'ut_ch', kind:'UT', name:'Chandigarh', cap:'Chandigarh', lat:30.73, lon:76.78 },
-  { id:'ut_dn', kind:'UT', name:'Dadra & Nagar Haveli and Daman & Diu', cap:'Daman', lat:20.40, lon:72.83 },
-  { id:'ut_dl', kind:'UT', name:'Delhi (NCT)', cap:'New Delhi', lat:28.61, lon:77.21 },
-  { id:'ut_jk', kind:'UT', name:'Jammu & Kashmir', cap:'Srinagar / Jammu', lat:33.78, lon:76.58 },
-  { id:'ut_la', kind:'UT', name:'Ladakh', cap:'Leh', lat:34.15, lon:77.58 },
-  { id:'ut_ld', kind:'UT', name:'Lakshadweep', cap:'Kavaratti', lat:10.57, lon:72.64 },
-  { id:'ut_py', kind:'UT', name:'Puducherry', cap:'Puducherry', lat:11.94, lon:79.81 }
+  { id:'ut_an', kind:'UT', name:'Andaman & Nicobar Islands', cap:'Sri Vijaya Puram', lat:11.74, lon:92.66, pop:380581, cm:'Lt. Governor', party:'No legislature', districts:3 },
+  { id:'ut_ch', kind:'UT', name:'Chandigarh', cap:'Chandigarh', lat:30.73, lon:76.78, pop:1055450, cm:'Administrator', party:'No legislature', districts:1 },
+  { id:'ut_dn', kind:'UT', name:'Dadra & Nagar Haveli and Daman & Diu', cap:'Daman', lat:20.40, lon:72.83, pop:586956, cm:'Administrator', party:'No legislature', districts:3 },
+  { id:'ut_dl', kind:'UT', name:'Delhi (NCT)', cap:'New Delhi', lat:28.61, lon:77.21, pop:16787941, cm:'Rekha Gupta', party:'BJP', districts:13 },
+  { id:'ut_jk', kind:'UT', name:'Jammu & Kashmir', cap:'Srinagar / Jammu', lat:33.78, lon:76.58, pop:12258093, cm:'Omar Abdullah', party:'JKNC', districts:20 },
+  { id:'ut_la', kind:'UT', name:'Ladakh', cap:'Leh', lat:34.15, lon:77.58, pop:290492, cm:'Lt. Governor', party:'No legislature', districts:8 },
+  { id:'ut_ld', kind:'UT', name:'Lakshadweep', cap:'Kavaratti', lat:10.57, lon:72.64, pop:64473, cm:'Administrator', party:'No legislature', districts:1 },
+  { id:'ut_py', kind:'UT', name:'Puducherry', cap:'Puducherry', lat:11.94, lon:79.81, pop:1247953, cm:'N. Rangaswamy', party:'AINRC', districts:4 }
 ];
 
 let inFilter = 'All';
@@ -2457,6 +3403,7 @@ function runIndiaStatesQuiz(stage) {
         ? `<div class="feedback-box" style="max-width:640px;margin:0 auto;">
             <strong>${isRight ? '✅ Correct!' : '❌ Not quite — that’s ' + target.name}</strong>
             <div class="muted" style="margin-top:4px;">Capital: <strong>${target.cap}</strong> • Type: ${target.kind === 'UT' ? 'Union Territory' : 'State'}</div>
+            <div class="muted" style="margin-top:4px;">CM / Admin: <strong>${target.cm}</strong>${target.party && target.party !== 'No legislature' ? ' (' + target.party + ')' : ''} • Districts: <strong>${target.districts}</strong> • Pop (2011): <strong>${target.pop.toLocaleString('en-IN')}</strong></div>
            </div>`
         : '';
 
@@ -3359,6 +4306,378 @@ function runTop5Clubs(stage) {
   draw('');
 }
 
+
+// === INDIA STATES & UTs DIRECTORY ===
+let inDirFilter = 'All';
+let inDirParty = null;
+let inDirSort = 'name_asc';
+let inDirLayout = 'table';
+let inDirWired = false;
+let inDirCurrentRows = [];
+let inDirModalIdx = -1;
+
+function formatInPop(n) {
+  if (!n) return '—';
+  if (n >= 1e7) return (n / 1e7).toFixed(2) + ' Cr';
+  if (n >= 1e5) return (n / 1e5).toFixed(2) + ' L';
+  return n.toLocaleString('en-IN');
+}
+
+function openInDetailModal(id) {
+  const modal = document.getElementById('inDetailModal');
+  if (!modal) return;
+  let idx = inDirCurrentRows.findIndex(x => x.id === id);
+  const item = idx !== -1 ? inDirCurrentRows[idx] : INDIA_STATES_DATA.find(x => x.id === id);
+  if (!item) return;
+  inDirModalIdx = idx;
+  const totalPop = INDIA_STATES_DATA.reduce((s, x) => s + (x.pop || 0), 0);
+  const popRank = [...INDIA_STATES_DATA].sort((a, b) => b.pop - a.pop).findIndex(x => x.id === item.id) + 1;
+  const distRank = [...INDIA_STATES_DATA].sort((a, b) => b.districts - a.districts).findIndex(x => x.id === item.id) + 1;
+  const share = ((item.pop / totalPop) * 100).toFixed(2);
+  document.getElementById('inModalBadge').innerHTML = `<span class="in-badge ${item.kind === 'UT' ? 'ut' : 'state'}">${item.kind === 'UT' ? 'Union Territory' : 'State'}</span>`;
+  document.getElementById('inModalTitle').textContent = item.name;
+  document.getElementById('inModalCap').textContent = `Capital: ${item.cap}`;
+  document.getElementById('inModalGrid').innerHTML = `
+    <div class="in-m-box"><div class="lbl">Chief Minister / Admin (2026)</div><div class="val">${item.cm}</div><div class="sub">${item.party}</div></div>
+    <div class="in-m-box"><div class="lbl">Total Districts (2026)</div><div class="val" style="color:var(--gold);">${item.districts}</div><div class="sub">Rank #${distRank} of 36</div></div>
+    <div class="in-m-box"><div class="lbl">Population (2011 Census)</div><div class="val" style="color:var(--gold);">${item.pop.toLocaleString('en-IN')}</div><div class="sub">${formatInPop(item.pop)} • ${share}% of India (#${popRank})</div></div>
+    <div class="in-m-box"><div class="lbl">Coordinates</div><div class="val">${item.lat.toFixed(2)}°N, ${item.lon.toFixed(2)}°E</div><div class="sub">Approximate center</div></div>
+  `;
+  modal.classList.add('open');
+}
+
+function stepInDetailModal(delta) {
+  const list = inDirCurrentRows.length ? inDirCurrentRows : INDIA_STATES_DATA;
+  if (!list.length) return;
+  inDirModalIdx = (inDirModalIdx + delta + list.length) % list.length;
+  openInDetailModal(list[inDirModalIdx].id);
+}
+
+function renderInInsights() {
+  const popEl = document.getElementById('inPopChart');
+  const distEl = document.getElementById('inDistChart');
+  const partyEl = document.getElementById('inPartyCloud');
+  if (!popEl || !distEl || !partyEl) return;
+
+  const topPop = [...INDIA_STATES_DATA].sort((a, b) => b.pop - a.pop).slice(0, 8);
+  const maxPop = topPop[0].pop;
+  popEl.innerHTML = topPop.map(x => `
+    <div class="in-bar-row" data-in-open="${x.id}">
+      <div class="in-bar-name" title="${x.name}">${x.name}</div>
+      <div class="in-bar-track"><div class="in-bar-fill" style="width:${(x.pop / maxPop * 100).toFixed(1)}%"></div></div>
+      <div class="in-bar-val">${formatInPop(x.pop)}</div>
+    </div>`).join('');
+
+  const topDist = [...INDIA_STATES_DATA].sort((a, b) => b.districts - a.districts).slice(0, 8);
+  const maxDist = topDist[0].districts;
+  distEl.innerHTML = topDist.map(x => `
+    <div class="in-bar-row" data-in-open="${x.id}">
+      <div class="in-bar-name" title="${x.name}">${x.name}</div>
+      <div class="in-bar-track"><div class="in-bar-fill blue" style="width:${(x.districts / maxDist * 100).toFixed(1)}%"></div></div>
+      <div class="in-bar-val">${x.districts}</div>
+    </div>`).join('');
+
+  const counts = {};
+  INDIA_STATES_DATA.forEach(x => { counts[x.party] = (counts[x.party] || 0) + 1; });
+  partyEl.innerHTML = Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([p, c]) => `<button class="in-party-chip ${inDirParty === p ? 'active' : ''}" data-in-party="${p}" type="button"><span>${p}</span><span class="cnt">${c}</span></button>`).join('');
+
+  document.querySelectorAll('[data-in-open]').forEach(el => {
+    el.addEventListener('click', () => openInDetailModal(el.dataset.inOpen));
+  });
+  partyEl.querySelectorAll('[data-in-party]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = btn.dataset.inParty;
+      inDirParty = inDirParty === p ? null : p;
+      const clr = document.getElementById('inClearPartyBtn');
+      if (inDirParty) { clr.style.display = 'inline-block'; clr.textContent = `✕ ${inDirParty}`; }
+      else { clr.style.display = 'none'; }
+      renderInInsights();
+      renderIndiaDirectory();
+    });
+  });
+}
+
+function renderIndiaDirectory() {
+  const kpisEl = document.getElementById('inDirKpis');
+  const contentEl = document.getElementById('inDirContent');
+  const metaEl = document.getElementById('inDirMeta');
+  if (!kpisEl || !contentEl) return;
+
+  if (!inDirWired) {
+    inDirWired = true;
+    document.getElementById('inDirFilters').addEventListener('click', e => {
+      const btn = e.target.closest('[data-in-dir-filt]');
+      if (!btn) return;
+      inDirFilter = btn.dataset.inDirFilt;
+      document.querySelectorAll('#inDirFilters [data-in-dir-filt]').forEach(b => b.classList.toggle('active', b === btn));
+      renderIndiaDirectory();
+    });
+    document.getElementById('inClearPartyBtn').addEventListener('click', () => {
+      inDirParty = null;
+      document.getElementById('inClearPartyBtn').style.display = 'none';
+      renderInInsights();
+      renderIndiaDirectory();
+    });
+    document.getElementById('inDirSearch').addEventListener('input', renderIndiaDirectory);
+    document.getElementById('inDirSort').addEventListener('change', e => {
+      inDirSort = e.target.value;
+      renderIndiaDirectory();
+    });
+    document.getElementById('inDirViewToggle').addEventListener('click', () => {
+      inDirLayout = inDirLayout === 'table' ? 'cards' : 'table';
+      document.getElementById('inDirViewToggle').textContent = inDirLayout === 'table' ? '🗂️ Cards View' : '📋 Table View';
+      renderIndiaDirectory();
+    });
+    document.getElementById('inJumpQuizBtn').addEventListener('click', () => {
+      activeGame = 'indiamap';
+      switchView('games');
+    });
+    document.getElementById('inModalClose').addEventListener('click', () => document.getElementById('inDetailModal').classList.remove('open'));
+    document.getElementById('inDetailModal').addEventListener('click', e => {
+      if (e.target.id === 'inDetailModal') e.target.classList.remove('open');
+    });
+    document.getElementById('inModalPrev').addEventListener('click', () => stepInDetailModal(-1));
+    document.getElementById('inModalNext').addEventListener('click', () => stepInDetailModal(1));
+  }
+
+  const totalStates = INDIA_STATES_DATA.filter(x => x.kind === 'State').length;
+  const totalUTs = INDIA_STATES_DATA.filter(x => x.kind === 'UT').length;
+  const totalDistricts = INDIA_STATES_DATA.reduce((s, x) => s + (x.districts || 0), 0);
+  const totalPop = INDIA_STATES_DATA.reduce((s, x) => s + (x.pop || 0), 0);
+
+  kpisEl.innerHTML = `
+    <div class="in-kpi"><div class="lbl">States</div><div class="val">${totalStates}</div><div class="sub">Elected legislatures</div></div>
+    <div class="in-kpi"><div class="lbl">Union Territories</div><div class="val">${totalUTs}</div><div class="sub">3 with CMs · 5 administered</div></div>
+    <div class="in-kpi"><div class="lbl">Total Districts</div><div class="val">${totalDistricts}</div><div class="sub">2026 administrative count</div></div>
+    <div class="in-kpi"><div class="lbl">Total Population</div><div class="val">${(totalPop / 1e9).toFixed(2)}B</div><div class="sub">${totalPop.toLocaleString('en-IN')} (2011 Census)</div></div>
+  `;
+
+  renderInInsights();
+
+  const q = (document.getElementById('inDirSearch').value || '').trim().toLowerCase();
+  let rows = INDIA_STATES_DATA.filter(x => {
+    if (inDirFilter !== 'All' && x.kind !== inDirFilter) return false;
+    if (inDirParty && x.party !== inDirParty) return false;
+    if (q) {
+      const hay = `${x.name} ${x.cap} ${x.cm || ''} ${x.party || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  rows = rows.slice().sort((a, b) => {
+    if (inDirSort === 'pop_desc') return (b.pop || 0) - (a.pop || 0);
+    if (inDirSort === 'pop_asc') return (a.pop || 0) - (b.pop || 0);
+    if (inDirSort === 'dist_desc') return (b.districts || 0) - (a.districts || 0);
+    if (inDirSort === 'dist_asc') return (a.districts || 0) - (b.districts || 0);
+    return a.name.localeCompare(b.name);
+  });
+  inDirCurrentRows = rows;
+
+  const fPop = rows.reduce((s, x) => s + (x.pop || 0), 0);
+  const fDist = rows.reduce((s, x) => s + (x.districts || 0), 0);
+  if (metaEl) {
+    metaEl.innerHTML = `<span>Showing ${rows.length} of ${INDIA_STATES_DATA.length} entries</span><span>${rows.length ? `${fDist} districts • ${formatInPop(fPop)} (${((fPop / totalPop) * 100).toFixed(1)}% of India)` : ''}</span>`;
+  }
+
+  if (!rows.length) {
+    contentEl.innerHTML = `<div class="feedback-box" style="text-align:center;padding:24px;">No matching states or Union Territories found.</div>`;
+    return;
+  }
+
+  if (inDirLayout === 'cards') {
+    contentEl.innerHTML = `<div class="in-cards">${rows.map(x => {
+      const partyCls = x.party === 'No legislature' ? 'in-party none' : 'in-party';
+      return `<div class="in-card" data-in-row="${x.id}" style="cursor:pointer;">
+        <div class="in-card-head">
+          <div>
+            <div class="in-card-title">${x.name}</div>
+            <div class="in-card-cap">Capital: ${x.cap}</div>
+          </div>
+          <span class="in-badge ${x.kind === 'UT' ? 'ut' : 'state'}">${x.kind === 'UT' ? 'UT' : 'State'}</span>
+        </div>
+        <div class="in-card-cm"><strong>${x.cm}</strong><span class="${partyCls}">${x.party}</span></div>
+        <div class="in-card-stats">
+          <div class="in-card-stat"><div class="lbl">Population (2011)</div><div class="val">${formatInPop(x.pop)}</div></div>
+          <div class="in-card-stat"><div class="lbl">Districts</div><div class="val">${x.districts}</div></div>
+        </div>
+      </div>`;
+    }).join('')}</div>`;
+  } else {
+    const arrow = (col) => {
+      if (col === 'name' && inDirSort === 'name_asc') return ' ▲';
+      if (col === 'pop') return inDirSort === 'pop_desc' ? ' ▼' : inDirSort === 'pop_asc' ? ' ▲' : '';
+      if (col === 'dist') return inDirSort === 'dist_desc' ? ' ▼' : inDirSort === 'dist_asc' ? ' ▲' : '';
+      return '';
+    };
+    contentEl.innerHTML = `<div class="in-table-wrap"><table class="in-table">
+      <thead>
+        <tr>
+          <th data-in-th-sort="name">State / UT${arrow('name')}</th>
+          <th>Type</th>
+          <th>Capital</th>
+          <th>Chief Minister / Admin (2026)</th>
+          <th class="in-num" data-in-th-sort="dist">Districts${arrow('dist')}</th>
+          <th class="in-num" data-in-th-sort="pop">Population (2011)${arrow('pop')}</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map(x => {
+          const partyCls = x.party === 'No legislature' ? 'in-party none' : 'in-party';
+          return `<tr data-in-row="${x.id}" style="cursor:pointer;">
+            <td><strong>${x.name}</strong></td>
+            <td><span class="in-badge ${x.kind === 'UT' ? 'ut' : 'state'}">${x.kind === 'UT' ? 'UT' : 'State'}</span></td>
+            <td class="muted">${x.cap}</td>
+            <td>${x.cm}<span class="${partyCls}">${x.party}</span></td>
+            <td class="in-num"><strong>${x.districts}</strong></td>
+            <td class="in-num"><strong>${x.pop.toLocaleString('en-IN')}</strong><div class="muted" style="font-size:11px;">${formatInPop(x.pop)}</div></td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table></div>`;
+
+    contentEl.querySelectorAll('[data-in-th-sort]').forEach(th => {
+      th.addEventListener('click', () => {
+        const col = th.dataset.inThSort;
+        if (col === 'name') inDirSort = 'name_asc';
+        else if (col === 'pop') inDirSort = inDirSort === 'pop_desc' ? 'pop_asc' : 'pop_desc';
+        else if (col === 'dist') inDirSort = inDirSort === 'dist_desc' ? 'dist_asc' : 'dist_desc';
+        document.getElementById('inDirSort').value = inDirSort;
+        renderIndiaDirectory();
+      });
+    });
+  }
+
+  contentEl.querySelectorAll('[data-in-row]').forEach(el => {
+    el.addEventListener('click', () => openInDetailModal(el.dataset.inRow));
+  });
+}
+
+// === WORLD GEOGRAPHY GAMES HUB ===
+const WGG_SUB_MAP = {
+  World: 'wggWorldSub',
+  Africa: 'wggAfricaSub',
+  Americas: 'wggAmericasSub',
+  Asia: 'wggAsiaSub',
+  Oceania: 'wggOceaniaSub',
+  Europe: 'wggEuropeSub'
+};
+let wggActiveSub = null;
+
+function wggToast(msg) {
+  let el = document.getElementById('wggToastEl');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'wggToastEl';
+    el.className = 'wgg-toast';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function showWggSub(subId) {
+  wggActiveSub = subId;
+  const hubGrid = document.querySelector('#view-worldgames > .wgg-grid');
+  const playWrap = document.getElementById('wggPlayWrap');
+  if (playWrap) playWrap.style.display = 'none';
+  if (hubGrid) hubGrid.style.display = subId ? 'none' : 'grid';
+  Object.values(WGG_SUB_MAP).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = (id === subId) ? 'block' : 'none';
+  });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function launchWggGame(title, fn) {
+  const hubGrid = document.querySelector('#view-worldgames > .wgg-grid');
+  if (hubGrid) hubGrid.style.display = 'none';
+  Object.values(WGG_SUB_MAP).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.style.display = 'none';
+  });
+  const playWrap = document.getElementById('wggPlayWrap');
+  const titleEl = document.getElementById('wggPlayTitle');
+  const stageEl = document.getElementById('wggGameStage');
+  if (!playWrap || !stageEl) return;
+  titleEl.textContent = title;
+  stageEl.innerHTML = '';
+  playWrap.style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  try {
+    fn(stageEl);
+  } catch (err) {
+    stageEl.innerHTML = `<div class="muted" style="padding:20px;">Could not start game: ${err.message}</div>`;
+  }
+}
+
+const WGG_PLAYABLE = {
+  // World (11)
+  'WORLD COUNTRIES': (s) => { cmRegion = 'World'; cmFound.clear(); runCountriesMapQuiz(s); },
+  'WORLD CAPITALS': (s) => { capmRegion = 'World'; capmFound.clear(); runCapitalsMapQuiz(s); },
+  'WORLD FLAGS': (s) => { gtfRegion = 'World'; runGuessTheFlag(s); },
+  'CONTINENTS': (s) => { wfCat = 'Continents'; runWorldFeaturesQuiz(s); },
+  'OCEANS': (s) => { wfCat = 'Oceans'; runWorldFeaturesQuiz(s); },
+  'ISLANDS': (s) => { wfCat = 'Islands'; runWorldFeaturesQuiz(s); },
+  'RIVERS': (s) => { pgCat = 'Rivers'; runPhysicalGeo(s); },
+  'SEAS': (s) => { pgCat = 'Seas'; runPhysicalGeo(s); },
+  'STRAITS': (s) => { pgCat = 'Straits'; runPhysicalGeo(s); },
+  'MOUNTAIN RANGES': (s) => { pgCat = 'Mountains'; runPhysicalGeo(s); },
+  'MOUNTAINS': (s) => { pgCat = 'Mountains'; runPhysicalGeo(s); },
+  // Africa (3)
+  'AFRICA: COUNTRIES': (s) => { cmRegion = 'Africa'; cmFound.clear(); runCountriesMapQuiz(s); },
+  'AFRICA: CAPITALS': (s) => { capmRegion = 'Africa'; capmFound.clear(); runCapitalsMapQuiz(s); },
+  'AFRICA: FLAGS': (s) => { gtfRegion = 'Africa'; runGuessTheFlag(s); },
+  // Americas (3)
+  'AMERICA: COUNTRIES': (s) => { cmRegion = 'North America'; cmFound.clear(); runCountriesMapQuiz(s); },
+  'AMERICA: CAPITALS': (s) => { capmRegion = 'North America'; capmFound.clear(); runCapitalsMapQuiz(s); },
+  'AMERICA: FLAGS': (s) => { gtfRegion = 'North America'; runGuessTheFlag(s); },
+  // Asia (4)
+  'ASIA: COUNTRIES': (s) => { cmRegion = 'Asia'; cmFound.clear(); runCountriesMapQuiz(s); },
+  'ASIA: CAPITALS': (s) => { capmRegion = 'Asia'; capmFound.clear(); runCapitalsMapQuiz(s); },
+  'ASIA: FLAGS': (s) => { gtfRegion = 'Asia'; runGuessTheFlag(s); },
+  'INDIA: STATES & UNION TERRITORIES': (s) => { inFilter = 'All'; runIndiaStatesQuiz(s); },
+  // Australia & Oceania (3)
+  'OCEANIA: COUNTRIES': (s) => { cmRegion = 'Oceania'; cmFound.clear(); runCountriesMapQuiz(s); },
+  'OCEANIA: CAPITALS': (s) => { capmRegion = 'Oceania'; capmFound.clear(); runCapitalsMapQuiz(s); },
+  'OCEANIA: FLAGS': (s) => { gtfRegion = 'Oceania'; runGuessTheFlag(s); },
+  // Europe (3)
+  'EUROPE: COUNTRIES': (s) => { cmRegion = 'Europe'; cmFound.clear(); runCountriesMapQuiz(s); },
+  'EUROPE: CAPITALS': (s) => { capmRegion = 'Europe'; capmFound.clear(); runCapitalsMapQuiz(s); },
+  'EUROPE: FLAGS': (s) => { gtfRegion = 'Europe'; runGuessTheFlag(s); },
+};
+
+document.querySelectorAll('[data-wgg-region]').forEach(card => {
+  card.addEventListener('click', () => {
+    const target = WGG_SUB_MAP[card.dataset.wggRegion];
+    if (target) showWggSub(target);
+  });
+});
+
+['wggBackToHub', 'wggBackFromAfrica', 'wggBackFromAmericas', 'wggBackFromAsia', 'wggBackFromOceania', 'wggBackFromEurope'].forEach(id => {
+  const btn = document.getElementById(id);
+  if (btn) btn.addEventListener('click', () => showWggSub(null));
+});
+
+const wggBackFromPlay = document.getElementById('wggBackFromPlay');
+if (wggBackFromPlay) {
+  wggBackFromPlay.addEventListener('click', () => showWggSub(wggActiveSub));
+}
+
+// Wire every item card across all 6 sub-sections
+document.querySelectorAll('#view-worldgames [data-wgg-world-item], #view-worldgames [data-wgg-africa-item], #view-worldgames [data-wgg-item]').forEach(card => {
+  const label = (card.dataset.wggWorldItem || card.dataset.wggAfricaItem || card.dataset.wggItem || '').trim();
+  const runner = WGG_PLAYABLE[label];
+  if (runner) {
+    card.classList.add('wgg-ready');
+    card.addEventListener('click', () => launchWggGame(label, runner));
+  } else {
+    card.addEventListener('click', () => wggToast(`${label} — coming in the next batch!`));
+  }
+});
 </script>
 </body>
 </html>
