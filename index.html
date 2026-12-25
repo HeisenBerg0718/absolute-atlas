@@ -783,6 +783,40 @@
   .ce-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   @media (max-width: 820px) { .ce-hero { grid-template-columns: 1fr; } }
 
+
+  /* Full Wikipedia Article Reader */
+  .ce-art-wrap {
+    margin-top: 14px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .ce-art-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    margin-bottom: 12px;
+  }
+  .ce-art-title {
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--gold); font-weight: 700;
+  }
+  .ce-art-status { font-size: 11px; color: var(--muted); }
+  .ce-art-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .ce-art-tab {
+    background: var(--panel-2); color: var(--muted); border: 1px solid var(--border);
+    padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .ce-art-tab:hover { color: var(--text); border-color: var(--gold-border); }
+  .ce-art-tab.active { background: var(--gold); color: #09090b; border-color: var(--gold); }
+  .ce-art-body { font-size: 13.8px; line-height: 1.65; color: #e4e4e7; }
+  .ce-art-body h4 {
+    font-family: 'Bebas Neue', Impact, sans-serif;
+    font-size: 22px; letter-spacing: 0.04em; color: var(--gold);
+    margin: 14px 0 6px;
+  }
+  .ce-art-body h4:first-child { margin-top: 2px; }
+  .ce-art-body p { margin-bottom: 10px; }
+
 </style>
 </head>
 <body>
@@ -5032,6 +5066,113 @@ async function fetchCountryWiki(name) {
   } catch (_) { return null; }
 }
 
+
+function parseWikiSections(extractText) {
+  const sections = [];
+  const lines = String(extractText || '').split('\n');
+  let curTitle = 'Introduction';
+  let curBuf = [];
+  const flush = () => {
+    const body = curBuf.join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    if (body && body.length > 40) {
+      sections.push({ title: curTitle, body });
+    }
+    curBuf = [];
+  };
+  const skipTitles = new Set(['see also', 'references', 'further reading', 'external links', 'notes', 'bibliography', 'sources', 'citations', 'gallery']);
+  for (const line of lines) {
+    const m = line.match(/^==\s*([^=]+?)\s*==$/);
+    if (m) {
+      flush();
+      const t = m[1].trim();
+      curTitle = skipTitles.has(t.toLowerCase()) ? '__SKIP__' : t;
+    } else if (curTitle !== '__SKIP__') {
+      if (/^===/.test(line)) {
+        curBuf.push('\n' + line.replace(/=+/g, '').trim() + ':');
+      } else {
+        curBuf.push(line);
+      }
+    }
+  }
+  flush();
+  return sections;
+}
+
+function renderWikiSectionsUI(sections, activeIdx = 0) {
+  const tabsEl = document.getElementById('ceArtTabs');
+  const bodyEl = document.getElementById('ceArtBody');
+  if (!tabsEl || !bodyEl) return;
+  if (!sections || !sections.length) {
+    tabsEl.innerHTML = '';
+    bodyEl.innerHTML = `<div class="muted">No sections available yet.</div>`;
+    return;
+  }
+  const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const renderSec = (sec) => {
+    const paras = sec.body.split(/\n\n+/).map(p => p.trim()).filter(Boolean);
+    return `<h4>${esc(sec.title)}</h4>` + paras.map(p => `<p>${esc(p)}</p>`).join('');
+  };
+  tabsEl.innerHTML =
+    `<button class="ce-art-tab ${activeIdx === -1 ? 'active' : ''}" data-art-idx="-1" type="button">All (${sections.length})</button>` +
+    sections.map((s, i) => `<button class="ce-art-tab ${activeIdx === i ? 'active' : ''}" data-art-idx="${i}" type="button">${esc(s.title)}</button>`).join('');
+
+  bodyEl.innerHTML = activeIdx === -1
+    ? sections.map(renderSec).join('')
+    : renderSec(sections[activeIdx] || sections[0]);
+
+  tabsEl.querySelectorAll('[data-art-idx]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      renderWikiSectionsUI(sections, parseInt(btn.dataset.artIdx, 10));
+    });
+  });
+}
+
+async function loadFullCountryArticle(country, force = false) {
+  const statusEl = document.getElementById('ceArtStatus');
+  const bodyEl = document.getElementById('ceArtBody');
+  const tabsEl = document.getElementById('ceArtTabs');
+  if (!statusEl || !bodyEl) return;
+
+  const key = 'aa_full_wk_' + (country.cca2 || country.name).toUpperCase();
+  if (!force) {
+    try {
+      const cached = localStorage.getItem(key);
+      if (cached) {
+        const secs = JSON.parse(cached);
+        if (Array.isArray(secs) && secs.length) {
+          statusEl.textContent = `✓ Saved offline (${secs.length} sections)`;
+          renderWikiSectionsUI(secs, 0);
+          return;
+        }
+      }
+    } catch (_) {}
+  }
+
+  statusEl.textContent = 'Fetching full article...';
+  bodyEl.innerHTML = `<div class="muted">Loading full Wikipedia article for ${country.name}...</div>`;
+  if (tabsEl) tabsEl.innerHTML = '';
+
+  const titleFix = { 'Georgia': 'Georgia (country)', 'Congo': 'Republic of the Congo', 'DR Congo': 'Democratic Republic of the Congo' };
+  const qTitle = titleFix[country.name] || country.name;
+  try {
+    const url = `https://en.wikipedia.org/w/api.php?origin=*&action=query&prop=extracts&explaintext=1&redirects=1&format=json&titles=${encodeURIComponent(qTitle)}`;
+    const res = await fetchWithTimeout(url, 12000);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const pages = data?.query?.pages || {};
+    const page = Object.values(pages)[0];
+    const extract = page?.extract || '';
+    const sections = parseWikiSections(extract).filter(s => s.title !== 'Introduction');
+    if (!sections.length) throw new Error('No sections');
+    try { localStorage.setItem(key, JSON.stringify(sections)); } catch (_) {}
+    statusEl.textContent = `✓ Saved offline (${sections.length} sections)`;
+    renderWikiSectionsUI(sections, 0);
+  } catch (e) {
+    statusEl.textContent = 'Offline / unavailable';
+    bodyEl.innerHTML = `<div class="muted">Could not fetch the full article right now. Connect to the internet and tap <strong>↻ Load Full Article</strong> — once loaded, it stays cached offline.</div>`;
+  }
+}
+
 async function openCountryDetail(cca2OrName) {
   const listWrap = document.getElementById('ceListWrap');
   const detailWrap = document.getElementById('ceDetailWrap');
@@ -5097,6 +5238,17 @@ async function openCountryDetail(cca2OrName) {
     <div class="ce-summary-box" id="ceWikiBox">
       <div class="muted">Loading country overview from Wikipedia...</div>
     </div>
+    <div class="ce-art-wrap" id="ceFullArtWrap">
+      <div class="ce-art-head">
+        <div class="ce-art-title">📚 Full Wikipedia Article (History, Geography, Economy, Culture &amp; More)</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="ce-art-status" id="ceArtStatus"></span>
+          <button class="chip" id="ceLoadFullBtn" type="button" style="cursor:pointer;font-size:11.5px;padding:4px 10px;">↻ Load Full Article</button>
+        </div>
+      </div>
+      <div class="ce-art-tabs" id="ceArtTabs"></div>
+      <div class="ce-art-body" id="ceArtBody"><div class="muted">Loading full article sections...</div></div>
+    </div>
   `;
 
   document.getElementById('cePlayFlagBtn').addEventListener('click', () => {
@@ -5147,6 +5299,9 @@ async function openCountryDetail(cca2OrName) {
       const el = document.getElementById(id);
       if (el && el.textContent === 'Loading...') el.textContent = '—';
     });
+    const loadBtn = document.getElementById('ceLoadFullBtn');
+    if (loadBtn) loadBtn.addEventListener('click', () => loadFullCountryArticle(c, true));
+    loadFullCountryArticle(c, false);
     return;
   }
 
